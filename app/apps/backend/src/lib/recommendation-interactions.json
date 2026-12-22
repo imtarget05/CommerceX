@@ -1,0 +1,21 @@
+{
+  "version": "synthetic-interactions-v1",
+  "training_baskets": [
+    ["t-shirt", "sweatshirt"],
+    ["t-shirt", "sweatshirt"],
+    ["t-shirt", "sweatshirt"],
+    ["t-shirt", "sweatshirt"],
+    ["t-shirt", "shorts"],
+    ["sweatpants", "shorts"],
+    ["sweatpants", "shorts"]
+  ],
+  "evaluation_cases": [
+    { "history": ["sweatpants"], "relevant": ["shorts"] },
+    { "history": ["t-shirt"], "relevant": ["sweatshirt"] },
+    { "history": ["shorts"], "relevant": ["sweatpants"] },
+    { "history": ["sweatshirt"], "relevant": ["t-shirt"] },
+    { "history": [], "relevant": ["t-shirt"] },
+    { "history": ["t-shirt", "sweatshirt"], "relevant": ["shorts"] },
+    { "history": ["shorts", "sweatpants"], "relevant": ["t-shirt"] }
+  ]
+}

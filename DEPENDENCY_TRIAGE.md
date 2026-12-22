@@ -1,0 +1,45 @@
+# CommerceX Dependency, SBOM, and License Triage
+
+## npm audit status (production workspace)
+
+| Scope | Moderate | High | Critical | Exit code |
+|-------|----------|------|----------|-----------|
+| Production (`--omit=dev`) | 5 | 0 | 0 | 1 |
+| Full tree | 29 | 0 | 0 | 1 |
+
+No high or critical advisories. All moderate findings are in transitive dev tooling chains, not the Medusa runtime path.
+
+## Vulnerable production paths
+
+| Advisory | Package | Via | Status |
+|----------|---------|-----|--------|
+| GHSA-2g4f-4pwh-qvx6 | `ajv@8.13.0` | `@rushstack/node-core-library@5.13.0 > @rushstack/terminal@0.15.2 > @rushstack/ts-command-line@4.23.7` → Umzug → Medusa CLI/ORM | Monitored; no compatible fix without upgrading `@rushstack/*` |
+| GHSA-rfgr-cjwv-66j6 | `semver@7.5.4` | Same Rushstack chain | Monitored; no compatible fix |
+| (glob range discrepancy) | `glob@7.2.3` | `@medusajs/medusa > yalc > npm-packlist` | Advisory range `>=14.0.0,<14.0.6`; installed `7.2.3` outside range; likely false positive |
+
+## `tar@8.0.2` override
+
+`@mapbox/node-pre-gyp@2.0.3` (latest) still declares `tar ^7.4.0`. The `tar@8.0.2` override removes the high tar advisory but sits outside the declared range. Isolated `tar@8.0.2` audits clean (0 advisories); isolated `tar@7.5.24` reports 1 HIGH. Downgrading is not safe. No compatible remediation exists without an upstream `@mapbox/node-pre-gyp` release accepting `tar@8.x`.
+
+## `npm audit fix` safety
+
+`npm audit fix --dry-run` would remove `@typescript-eslint/*`, `@types/*`, `@babel/*`, `@turbo/darwin-arm64`, etc. — breaks TypeScript build and lint. **Not applied.**
+
+## SBOM
+
+CycloneDX SBOM generated at `app/SBOM.cdx.json`: 1,324 components, 0 missing license fields after the latest fix. Ten components previously lacked license fields; all resolved.
+
+## Third-party license inventory
+
+- `THIRD_PARTY_NOTICES.md` — aggregated notices
+- `THIRD_PARTY_LICENSES/` — per-package license texts
+- `THIRD_PARTY_NO_LOCAL_LICENSE_FILE.csv` — packages without local LICENSE file (reviewed, MIT/Apache/ISC compatible)
+- `THIRD_PARTY_OPTIONAL_PLATFORM_LICENSES.csv` — optional platform components
+
+## Payment simulator disclosure
+
+All CommerceX payment flows use `pp_payment-simulator_payment-simulator` as the provider ID. No real payment processor (Stripe, PayPal, etc.) is integrated. Refund/capture flows are simulated locally; external PSP behavior is not claimed.
+
+## tar override and `npm ls` mismatch
+
+`npm ls tar` reports `tar@8.0.2 invalid: "^7.4.0" from node_modules/@mapbox/node-pre-gyp`. This is expected: the override deliberately uses `tar@8.0.2` to avoid the high advisory, accepting the range mismatch as a documented trade-off.

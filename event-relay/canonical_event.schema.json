@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proposed Canonical Event Envelope v1",
+  "type": "object",
+  "required": ["event_id","event_type","schema_version","source","tenant_id","event_time","correlation_id","aggregate_id","aggregate_version","payload"],
+  "properties": {
+    "event_id": {"type":"string","minLength":1},
+    "event_type": {"enum":["order.completed","order.cancelled","payment.captured","payment.refunded","finance.case.resolved","dataset.published"]},
+    "schema_version":{"const":1},
+    "source":{"type":"string","minLength":1},
+    "tenant_id":{"type":"string","minLength":1},
+    "event_time":{"type":"string","format":"date-time"},
+    "correlation_id":{"type":"string","minLength":1},
+    "aggregate_id":{"type":"string","minLength":1},
+    "aggregate_version":{"type":"integer","minimum":1},
+    "payload":{"type":"object"}
+  },
+  "allOf":[
+    {"if":{"properties":{"event_type":{"enum":["order.completed","order.cancelled"]}}},"then":{"properties":{"payload":{"required":["order_id","line_id","sku_id","quantity","amount_minor","currency"],"properties":{"order_id":{"type":"string"},"line_id":{"type":"string"},"sku_id":{"type":"string"},"quantity":{"type":"integer","minimum":1},"amount_minor":{"type":"integer","minimum":0},"currency":{"type":"string","pattern":"^[A-Z]{3}$"}}}}}},
+    {"if":{"properties":{"event_type":{"enum":["payment.captured","payment.refunded"]}}},"then":{"properties":{"payload":{"required":["order_ref","attempt_id","provider_ref","amount_minor","currency"],"properties":{"order_ref":{"type":"string"},"attempt_id":{"type":"string"},"provider_ref":{"type":"string"},"amount_minor":{"type":"integer","minimum":1},"currency":{"type":"string","pattern":"^[A-Z]{3}$"}}}}}},
+    {"if":{"properties":{"event_type":{"const":"finance.case.resolved"}}},"then":{"properties":{"payload":{"required":["case_id","payment_ref","revision","result"],"properties":{"case_id":{"type":"string"},"payment_ref":{"type":"string"},"revision":{"type":"integer","minimum":1},"result":{"type":"string"}}}}}},
+    {"if":{"properties":{"event_type":{"const":"dataset.published"}}},"then":{"properties":{"payload":{"required":["dataset","manifest_hash","watermark","contract_version","valid_count","reject_count"],"properties":{"dataset":{"type":"string"},"manifest_hash":{"type":"string","pattern":"^[a-f0-9]{64}$"},"watermark":{"type":"string","format":"date-time"},"contract_version":{"type":"integer","minimum":1},"valid_count":{"type":"integer","minimum":0},"reject_count":{"type":"integer","minimum":0}}}}}}
+  ]
+}

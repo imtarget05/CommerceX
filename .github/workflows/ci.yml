@@ -1,0 +1,137 @@
+name: CommerceX CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: Test root extensions and relay
+        working-directory: .
+        run: |
+          npm ci --ignore-scripts
+          npm --prefix event-relay ci --ignore-scripts
+          npm test
+          node --test tests-node/*.test.mjs event-relay/health.test.js
+      - run: npm exec tsc -- --noEmit -p apps/backend/tsconfig.json
+      - run: npm --workspace @dtc/backend run test:unit
+      - run: npm --workspace @dtc/backend run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test booking extension
+        working-directory: .
+        run: python -m unittest discover -s tests -v
+  supply-chain:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: Record npm security audit
+        run: |
+          set +e
+          npm audit --json > npm-audit.json
+          audit_status=$?
+          set -e
+          if [ ! -s npm-audit.json ]; then
+            if [ "$audit_status" -eq 0 ]; then
+              audit_status=1
+            fi
+            printf '{"scan_complete":false,"exit_code":%s,"diagnostic":"npm audit produced no JSON output; inspect the npm audit step log"}\n' "$audit_status" > npm-audit.json
+          elif ! node ../scripts/validate-npm-audit-report.mjs npm-audit.json >/dev/null 2>&1; then
+            if [ "$audit_status" -eq 0 ]; then
+              audit_status=1
+            fi
+            printf '{"scan_complete":false,"exit_code":%s,"diagnostic":"npm audit stdout was not valid complete audit JSON; inspect the npm audit step log"}\n' "$audit_status" > npm-audit.json
+          fi
+          echo "npm audit exit status: ${audit_status}" >> "$GITHUB_STEP_SUMMARY"
+          exit "$audit_status"
+      - name: Record root extension npm security audit
+        if: always()
+        working-directory: .
+        run: |
+          set +e
+          npm audit --json > npm-audit-root.json
+          audit_status=$?
+          set -e
+          if [ ! -s npm-audit-root.json ]; then
+            if [ "$audit_status" -eq 0 ]; then audit_status=1; fi
+            printf '{"scan_complete":false,"exit_code":%s,"diagnostic":"root npm audit produced no JSON output; inspect the npm audit step log"}\n' "$audit_status" > npm-audit-root.json
+          elif ! node scripts/validate-npm-audit-report.mjs npm-audit-root.json >/dev/null 2>&1; then
+            if [ "$audit_status" -eq 0 ]; then audit_status=1; fi
+            printf '{"scan_complete":false,"exit_code":%s,"diagnostic":"root npm audit stdout was not valid complete audit JSON; inspect the npm audit step log"}\n' "$audit_status" > npm-audit-root.json
+          fi
+          echo "root npm audit exit status: ${audit_status}" >> "$GITHUB_STEP_SUMMARY"
+          exit "$audit_status"
+      - name: Record event-relay npm security audit
+        if: always()
+        working-directory: event-relay
+        run: |
+          set +e
+          npm audit --json > npm-audit.json
+          audit_status=$?
+          set -e
+          if [ ! -s npm-audit.json ]; then
+            if [ "$audit_status" -eq 0 ]; then audit_status=1; fi
+            printf '{"scan_complete":false,"exit_code":%s,"diagnostic":"event-relay npm audit produced no JSON output; inspect the npm audit step log"}\n' "$audit_status" > npm-audit.json
+          elif ! node ../scripts/validate-npm-audit-report.mjs npm-audit.json >/dev/null 2>&1; then
+            if [ "$audit_status" -eq 0 ]; then audit_status=1; fi
+            printf '{"scan_complete":false,"exit_code":%s,"diagnostic":"event-relay npm audit stdout was not valid complete audit JSON; inspect the npm audit step log"}\n' "$audit_status" > npm-audit.json
+          fi
+          echo "event-relay npm audit exit status: ${audit_status}" >> "$GITHUB_STEP_SUMMARY"
+          exit "$audit_status"
+      - name: Verify SBOM source and package versions against lockfile
+        if: always()
+        run: node ../scripts/verify-commerce-sbom.mjs .
+      - name: Upload npm audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: commercex-npm-audit
+          path: app/npm-audit.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload root extension npm audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: commercex-npm-audit-root
+          path: npm-audit-root.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload event-relay npm audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: commercex-npm-audit-event-relay
+          path: event-relay/npm-audit.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload CommerceX SBOM
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: commercex-sbom
+          path: app/SBOM.cdx.json
+          if-no-files-found: error
+          retention-days: 90

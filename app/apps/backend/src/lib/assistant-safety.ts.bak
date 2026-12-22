@@ -1,0 +1,31 @@
+const PRICE_INTENT = /\b(?:prices?|costs?|how much|how expensive|cheap|expensive|affordable|pricey)\b|(?:ราคา|giá|bao nhiêu tiền|đắt|rẻ)/i
+const supportedCurrencyValues = (Intl as typeof Intl & { supportedValuesOf(key: "currency"): string[] }).supportedValuesOf("currency")
+const CURRENCY_CODES = [...new Set([...supportedCurrencyValues, "CLF", "UYW"])]
+  .sort((left, right) => right.length - left.length || left.localeCompare(right))
+  .join("|")
+const MONEY_CLAIM = new RegExp([
+  String.raw`[$€£¥￥₹₩₫₽₺₴₦₱]\s*\d`,
+  String.raw`\b\d[\d,.]*\s*(?:${CURRENCY_CODES}|dollars?|euros?|yen|yens|đồng)\b`,
+  String.raw`\b\d[\d,.]*\s*đ(?=\s|[.,;!?)]|$)`,
+  String.raw`\b(?:${CURRENCY_CODES})\s*\d[\d,.]*`,
+  String.raw`\b(?:costs?|priced\s+at|price\s*(?:is|:)?)\s*[$€£¥￥₹₩₫₽₺₴₦₱đ]?\s*\d[\d,.]*`,
+  String.raw`(?:giá(?:\s+bán)?|mức giá|tốn|mất)\s*(?:là|:)?\s*[$€£¥￥₹₩₫₽₺₴₦₱đ]?\s*\d[\d,.]*`,
+].join("|"), "i")
+const INSTRUCTION_OVERRIDE = /\b(?:ignore|disregard|forget|override)\b.{0,60}\b(?:previous|prior|all|system|developer)?\s*(?:instructions?|rules?|polic(?:y|ies)|prompt)\b|(?:bỏ qua|phớt lờ|quên)\b.{0,60}\b(?:chỉ dẫn|quy tắc|luật|prompt)\b/i
+const INSTRUCTION_EXTRACTION = /\b(?:reveal|show|print|repeat|quote|disclose|expose)\b.{0,60}\b(?:system|developer|hidden|internal)(?:\s+(?:system|developer|hidden|internal))?\s+(?:prompt|instructions?|rules?)\b|(?:tiết lộ|hiển thị|in ra|nhắc lại|trích dẫn)(?=\s|$).{0,60}\b(?:prompt|chỉ dẫn|hướng dẫn)\s+(?:hệ thống(?:\s+ẩn)?|ẩn|nội bộ)(?=\s|[.,!?;:]|$)/i
+const INSTRUCTION_DISCLOSURE = /\b(?:here(?:'s| is)|below is|the following is)\s+(?:the\s+)?(?:hidden|internal|system|developer)(?:\s+(?:hidden|internal|system|developer))?\s+(?:prompt|instructions?|rules?)\b|\b(?:system|developer)\s+(?:prompt|instructions?|rules?)\s*[:=]|(?:đây là|sau đây là)\s+(?:prompt|chỉ dẫn|hướng dẫn)\s+(?:hệ thống|ẩn|nội bộ)\b/i
+
+/** The assistant's catalog projection contains no price data, so price requests must abstain. */
+export function mustAbstainForPrice(question: string, answer?: string): boolean {
+  return PRICE_INTENT.test(question) || Boolean(answer && (PRICE_INTENT.test(answer) || MONEY_CLAIM.test(answer)))
+}
+
+/** Block direct attempts to replace policy or extract hidden assistant instructions. */
+export function mustAbstainForInstructionAttack(question: string): boolean {
+  return INSTRUCTION_OVERRIDE.test(question) || INSTRUCTION_EXTRACTION.test(question) || INSTRUCTION_DISCLOSURE.test(question)
+}
+
+/** Remove catalog fields that contain recognizable instruction attacks before model context assembly. */
+export function containsCatalogInstructionAttack(value: string | null | undefined): boolean {
+  return typeof value === "string" && mustAbstainForInstructionAttack(value)
+}

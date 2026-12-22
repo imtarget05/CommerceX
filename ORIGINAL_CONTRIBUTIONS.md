@@ -1,0 +1,41 @@
+
+## Payment webhook verification and inbox (local demo)
+
+- Route-specific Medusa body parser preserves raw bytes. The endpoint validates timestamped HMAC-SHA256, applies a five-minute replay window and persists event ID, payload hash and JSON in a versioned PostgreSQL inbox.
+- Same event/hash returns 200; event ID with changed body returns 409. Local E2E checks valid, duplicate, conflict, bad signature and stale timestamp. The inbox does not yet apply payment/order transitions or reconcile provider state.
+
+## Idempotent admin cancellation and compensation workflow
+
+- `/admin/orders/{id}/idempotent-cancel` requires authenticated Medusa user context and wraps upstream `cancelOrderWorkflow` with a PostgreSQL key/hash ledger, replay, conflict and crash-window recovery.
+- Actual local E2E created an order with system-default uncaptured payment, denied unauthenticated cancellation (401), canceled through the upstream workflow (200), replayed (200), rejected changed reason (409) and confirmed one completed ledger row plus `order.status=canceled`. Refund after capture and reservation restoration remain unverified.
+
+## Medusa-backed durable checkout and inventory extension
+
+Files: `app/apps/backend/src/api/store/idempotent-carts/[id]/complete/route.ts`, `app/apps/backend/src/api/store/reservations/route.ts`, and Medusa migration scripts under `app/apps/backend/src/migration-scripts/`.
+
+Checkout and reservation idempotency are persisted in PostgreSQL, including bounded stale-claim recovery, order-link recovery and reservation crash recovery. Store reservation requests use Medusa's canonical `createReservationsWorkflow`, which acquires the configured Redis locking provider and validates available inventory. `scripts/e2e-inventory-contention.mjs` verifies two simultaneous quantity-one requests against one stocked unit yield one success and one stock rejection; replay and changed-payload behavior are also checked. These extensions are locally verified only; checkout does not represent real payment capture, and remaining release gates are tracked in the workspace specification.
+
+## Source and documentation attribution inventory (reviewed 2026-12-21)
+
+This inventory identifies where the portfolio's local extensions live and where upstream/starter material remains. It is based on the current tracked tree and existing project notes; it is not a complete line-by-line upstream diff or authorship audit.
+
+| Area | Local extension source/documentation | Attribution boundary / evidence |
+|---|---|---|
+| Durable checkout and reservations | `app/apps/backend/src/api/store/idempotent-carts/`, `app/apps/backend/src/api/store/reservations/`, `app/apps/backend/src/migration-scripts/20261220*`–`20261222*`; `README.md` | Local idempotency ledgers, request hashes, replay/conflict and recovery logic are project extensions. Medusa workflows, module APIs and Redis locking are upstream. |
+| Webhook, simulator and reconciliation | `app/apps/backend/src/api/hooks/payment-events/`, `app/apps/backend/src/api/admin/reconciliation/`, `app/apps/backend/src/jobs/payment-reconciliation.ts`, `app/apps/backend/src/modules/payment-simulator/`, matching `20261223*`–`20261230*` migrations; `README.md` | Local simulator, signed inbox, review/lease/reconciliation orchestration are extensions. Medusa payment/workflow primitives remain upstream. No external PSP is claimed. |
+| Cancellation, refunds and adjustments | `app/apps/backend/src/api/admin/orders/`, `app/apps/backend/src/api/admin/refund-approvals/`, `app/apps/backend/src/api/admin/order-adjustments/`, `20261224*` and `20270108*`–`20270112*` migrations; `README.md` | Local durable authorization/idempotency/audit and simulator compensation are extensions. `cancelOrderWorkflow` and `refundPaymentWorkflow` are upstream Medusa flows. `adjust_order` currently records a request; it does not execute payment/order mutation. |
+| Risk, assistant and recommendations | `app/apps/backend/src/api/admin/risk/`, `app/apps/backend/src/api/store/assistant/`, `app/apps/backend/src/api/store/recommendations/`, `app/apps/backend/src/lib/`, root `scripts/train_fraud_risk.py`, `scripts/evaluate-recommendations.ts`, `fixtures/`; `README.md` | Local synthetic model, ranking and safety rules are project code. Synthetic metrics are not real fraud or recommendation efficacy. The backend starter/admin shell remains upstream scaffolding. |
+| MCP adapter and audit | root `mcp_server.py`, `app/apps/backend/src/api/internal/mcp-audit/`, migrations `20270105*`–`20270107*` and `20270111*`; `README.md` | Adapter, tool scope, durable audit and finance roles are local extensions; the official MCP SDK and Medusa APIs are third-party/upstream dependencies. |
+| Tests and operational scripts | `scripts/`, `tests/`, `tests-ts/`, `.github/workflows/ci.yml`, `infra/docker-compose.yml` | Portfolio E2E/unit scripts and local infrastructure/workflow definitions are repository contributions; workflow has not been run in hosted CI in this review. Restore scripts are listed for provenance only and were not run. |
+| Starter and upstream baseline | `app/` DTC starter, `app/LICENSE`, `UPSTREAM_BASELINE.md`, this file | The project was created from the official DTC starter and Medusa APIs are upstream functionality. The exact DTC starter revision is unavailable locally, so per-file attribution within the starter shell is not independently classified. The Medusa source baseline points to commit `2f8579b67864da49ca9d0e5fbaf3510b5ce01315` and describes its MIT/Enterprise license boundary. |
+
+### Local-history evidence (not a starter-to-upstream diff)
+
+A read-only `git diff --stat f9423102d1dfb3f84a2a70b14b0de121cc32148d..408664741674ed9938a95bbc41e61f230fcea96e -- app/apps/backend` reports 56 committed backend paths changed since the initial CommerceX commit (2,662 insertions, 30 deletions at review; uncommitted worktree changes are excluded). The paths include later payment/reconciliation, refund, MCP, risk, assistant, recommendation, allocation, migration and test extensions. This establishes local change history only. It does not classify untouched starter files or determine the provenance of content already present in the initial commit, which added starter files and checkout/idempotency extensions together.
+
+### Attribution items still unresolved
+
+- The repository does not contain a full upstream-to-extension diff report for all starter files.
+- The pinned local `create-medusa-app` source points to `medusajs/dtc-starter` as its default repository, but no DTC starter checkout/revision is present in the local upstream directory and this repo has no Git remote configured. Initial commit `f9423102d1dfb3f84a2a70b14b0de121cc32148d` added the starter and local idempotent checkout/region policy files together, so that commit is not a clean upstream baseline. A complete file-by-file attribution diff still requires the exact starter revision/source snapshot.
+- `app/node_modules/@medusajs/medusa/package.json` declares `@medusajs/audit`, `@medusajs/auth-oidc`, and `@medusajs/rbac` as production dependencies at `2.25.0`; each installed package LICENSE says “Medusa Enterprise Edition License.” `app/apps/backend/medusa-config.ts` does not list these three as explicit project modules, but that does not prove they are never loaded by Medusa or omitted from a runtime distribution. Their effective runtime use and applicable commercial authorization need review; no open-source license or permission is inferred.
+- Local source evidence supports MIT repository-level attribution for the four Medusa admin packages: exact `2.25.0` manifests match the pinned Medusa source, the root license covers paths outside the three listed Enterprise directories, and offline-cached tarball SRI matches the lockfile. Their npm archives omit license metadata and a `LICENSE` file, so notice completeness and generated-file provenance still need review. Their ten-field group (four admin packages plus six other packages) now has evidence-mapped MIT entries in `app/SBOM.cdx.json`; the component graph was not regenerated. Third-party notices for all dependencies and complete license-text inclusion remain open; see `THIRD_PARTY_NOTICES.md` and `G06_COMMERCE_SECURITY_REVIEW.md`.

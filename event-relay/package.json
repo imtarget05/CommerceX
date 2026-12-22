@@ -1,0 +1,14 @@
+{
+  "name": "commercex-event-relay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node publish.js"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "kafkajs": "2.2.4",
+    "pg": "8.16.3"
+  }
+}

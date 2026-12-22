@@ -1,0 +1,55 @@
+{
+  "model_version": "logistic-baseline_logistic-v1",
+  "feature_version": "checkout-risk-v1",
+  "features": [
+    "amount_minor",
+    "account_age_days",
+    "attempts_24h"
+  ],
+  "mean": [
+    408503.10833333334,
+    897.6243055555556,
+    1.0361111111111112
+  ],
+  "scale": [
+    232818.1790343464,
+    522.5800654693082,
+    1.450603854679105
+  ],
+  "weights": [
+    0.6233274139326059,
+    0.003709083445293626,
+    0.5392106847000733
+  ],
+  "bias": -2.611290455721433,
+  "threshold": 0.22499999999999998,
+  "training": {
+    "baseline_logistic": {
+      "pr_auc": 0.221178,
+      "threshold": 0.225,
+      "precision": 0.3125,
+      "recall": 0.16129,
+      "positive_predictions": 16
+    },
+    "candidate_logistic": {
+      "pr_auc": 0.173153,
+      "threshold": 0.49,
+      "precision": 0.4,
+      "recall": 0.258065,
+      "positive_predictions": 20
+    },
+    "selected_by_training_pr_auc": "baseline_logistic",
+    "training_pr_auc": {
+      "baseline_logistic": 0.259069,
+      "candidate_logistic": 0.220382
+    },
+    "rows": 1800,
+    "train_rows": 1440,
+    "holdout_rows": 360,
+    "positive_rate": 0.087222,
+    "train_end": "2026-01-15T23:45:00+00:00",
+    "holdout_start": "2026-01-16T00:00:00+00:00",
+    "dataset_sha256": "5014874dea6c561784a52f0958547f58071653e90f8fdf738e83a8b949d8a4f6",
+    "label_source": "synthetic"
+  }
+}

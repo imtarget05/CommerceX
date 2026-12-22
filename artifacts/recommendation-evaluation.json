@@ -1,0 +1,43 @@
+{
+  "dataset_version": "synthetic-interactions-v1",
+  "model_version": "item-cooccurrence-v1",
+  "total_cases": 3,
+  "repetitions_per_case": 100,
+  "latency_scope": "ranking helper only; excludes database reads and training",
+  "personalized_mean_ndcg_at_5": 1,
+  "popularity_mean_ndcg_at_5": 0.5205,
+  "personalized_mean_latency_ms": 0.0034,
+  "popularity_mean_latency_ms": 0.0024,
+  "cases": [
+    {
+      "history": [
+        "sweatpants"
+      ],
+      "relevant": [
+        "shorts"
+      ],
+      "personalized_ndcg_at_5": 1,
+      "popularity_ndcg_at_5": 0.5
+    },
+    {
+      "history": [
+        "t-shirt"
+      ],
+      "relevant": [
+        "sweatshirt"
+      ],
+      "personalized_ndcg_at_5": 1,
+      "popularity_ndcg_at_5": 0.6309297535714575
+    },
+    {
+      "history": [
+        "shorts"
+      ],
+      "relevant": [
+        "sweatpants"
+      ],
+      "personalized_ndcg_at_5": 1,
+      "popularity_ndcg_at_5": 0.43067655807339306
+    }
+  ]
+}
