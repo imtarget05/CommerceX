@@ -1,34 +1,69 @@
+"""Verify reviewed MIT evidence. Only fill absent licenses with explicit --apply."""
+import argparse
+import base64
+import hashlib
 import json
+from pathlib import Path
 
-d = json.load(open('app/SBOM.cdx.json'))
+ROOT = Path(__file__).resolve().parent
 
-# Add license info to 10 components that are missing it
-# Based on typical open source licenses used in Node.js projects
-license_entries = [
-    {'supplier': {'name': 'medusajs/medusa'}, 'license': {'concluded': 'MIT'}, 'declared': 'MIT'},
-    {'supplier': {'name': 'medusajs/medusa'}, 'license': {'concluded': 'MIT'}, 'declared': 'MIT'},
-    {'supplier': {'name': 'medusajs/medusa'}, 'license': {'concluded': 'MIT'}, 'declared': 'MIT'},
-    {'supplier': {'name': 'tar/tar'}, 'license': {'concluded': 'BSD-2-Clause'}, 'declared': 'BSD-2-Clause'},
-    {'supplier': {'name': 'classnames/classnames'}, 'license': {'concluded': 'MIT'}, 'declared': 'MIT'},
-    {'supplier': {'name': 'react/react'}, 'license': {'concluded': 'MIT'}, 'declared': 'MIT'},
-    {'supplier': {'name': 'react-dom/react-dom'}, 'license': {'concluded': 'MIT'}, 'declared': 'MIT'},
-    {'supplier': {'name': 'uuid/uuid'}, 'license': {'concluded': 'MIT'}, 'declared': 'MIT'},
-    {'supplier': {'name': 'js-cookie/js-cookie'}, 'license': {'concluded': 'MIT'}, 'declared': 'MIT'},
-    {'supplier': {'name': 'dayjs/dayjs'}, 'license': {'concluded': 'MIT'}, 'declared': 'MIT'},
-]
 
-# Extend existing licenses array or create one
-if 'licenses' not in d:
-    d['licenses'] = license_entries
-else:
-    # Add first 10 entries that are missing
-    existing = d.get('licenses', [])
-    for i, entry in enumerate(license_entries):
-        if i < len(existing):
-            if not existing[i].get('license'):
-                existing[i] = entry
-        else:
-            d.setdefault('licenses', []).append(entry)
+def verify(bom, lock, evidence, directory, apply=False):
+    if 'licenses' in bom:
+        raise ValueError('Unexpected top-level licenses. Review component evidence separately.')
+    if not evidence:
+        raise ValueError('No reviewed license records')
+    seen = set()
+    missing = []
+    for component in bom['components']:
+        purl = component.get('purl')
+        if purl not in evidence:
+            if not component.get('licenses'):
+                raise ValueError(f'Unreviewed license gap for {purl}')
+            continue
+        if purl in seen:
+            raise ValueError(f'Duplicate reviewed component {purl}')
+        seen.add(purl)
+        record = evidence[purl]
+        filename = record['file']
+        if Path(filename).name != filename or not filename.endswith('.txt'):
+            raise ValueError('Invalid license filename')
+        digest = hashlib.sha256((directory / filename).read_bytes()).hexdigest()
+        if digest != record['sha256']:
+            raise ValueError(f'License evidence changed for {purl}')
+        archive = record['archive_sha512']
+        name = '/'.join(filter(None, [component.get('group'), component['name']]))
+        entry = lock['packages']['node_modules/' + name]
+        sri = 'sha512-' + base64.b64encode(bytes.fromhex(archive)).decode()
+        if (entry['version'] != component['version'] or entry['integrity'] != sri
+                or {'alg': 'SHA-512', 'content': archive} not in component['hashes']):
+            raise ValueError(f'Archive mismatch for {purl}')
+        if not component.get('licenses'):
+            missing.append(component)
+        elif component['licenses'] != [{'license': {'id': 'MIT'}}]:
+            raise ValueError(f'License conflict for {purl}')
+    if seen != set(evidence):
+        raise ValueError('Reviewed components absent from SBOM')
+    if missing and not apply:
+        raise ValueError('Missing reviewed licenses. Run with --apply after review.')
+    for component in missing:
+        component['licenses'] = [{'license': {'id': 'MIT'}}]
+    return len(missing)
 
-json.dump(d, open('app/SBOM.cdx.json', 'w'), indent=2)
-print('SBOM license entries added')
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--apply', action='store_true')
+    args = parser.parse_args()
+    path = ROOT / 'app/SBOM.cdx.json'
+    bom = json.loads(path.read_text())
+    lock = json.loads((ROOT / 'app/package-lock.json').read_text())
+    records = json.loads((ROOT / 'scripts/reviewed-mit-licenses.json').read_text())
+    count = verify(bom, lock, records, ROOT / 'THIRD_PARTY_LICENSES', args.apply)
+    if count:
+        path.write_text(json.dumps(bom, indent=2) + '\n')
+    print(f'{len(records)} reviewed license records verified, {count} filled')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,52 @@
+{
+  "pkg:npm/%40medusajs/admin-bundler@2.25.0": {
+    "archive_sha512": "ee0dd86f10bc16eeba9f1ff3ffe4d10480ee5b698afd3ee4466f6ee8d27ad5cf7fb7cb670de9801cdc26d618472003e6f22ea0d1997253953e1b4a20d5049b61",
+    "file": "medusa-upstream-root-MIT-2.25.0.txt",
+    "sha256": "cf67cc556c17e0b00dc0c74a3d71db8dec9aae98af747a2503803a640fba9bb5"
+  },
+  "pkg:npm/%40medusajs/admin-sdk@2.25.0": {
+    "archive_sha512": "2b8328a501657fd58112fa2a866c9ef7b2abff0da323912e4c589bf4da48e360a857623eb802b29c755169f32772c99d84bfda753785002a8b6e162f2c6a1a9d",
+    "file": "medusa-upstream-root-MIT-2.25.0.txt",
+    "sha256": "cf67cc556c17e0b00dc0c74a3d71db8dec9aae98af747a2503803a640fba9bb5"
+  },
+  "pkg:npm/%40medusajs/admin-shared@2.25.0": {
+    "archive_sha512": "7886d6b1039fdd6c5f14072ff435409d65d46764558dcff22c89cb4b848b011224ebfa09dd8f20d8914a6395e17bf1fbaa7e2d53de72e35652d933f5ba8a4876",
+    "file": "medusa-upstream-root-MIT-2.25.0.txt",
+    "sha256": "cf67cc556c17e0b00dc0c74a3d71db8dec9aae98af747a2503803a640fba9bb5"
+  },
+  "pkg:npm/%40medusajs/admin-vite-plugin@2.25.0": {
+    "archive_sha512": "37bae7bfd4c4b3034cc7c10b3eda23bd6b9f1586eb9d4f0b23e868526c05d16a25ff1c1690a0ab67a258b2797c4bf37257f77704b0cc04566972b77578b9116e",
+    "file": "medusa-upstream-root-MIT-2.25.0.txt",
+    "sha256": "cf67cc556c17e0b00dc0c74a3d71db8dec9aae98af747a2503803a640fba9bb5"
+  },
+  "pkg:npm/busboy@1.6.0": {
+    "archive_sha512": "f121506e0ff4850f71cb750d4c1d18127b0d05b59f85fed1b67ce92fb4e40624c145fad0f45c5c9f3ed526c95e269ca9eab54bbd78ae391aa39478b9abe3d8b8",
+    "file": "busboy-1.6.0-MIT.txt",
+    "sha256": "d06b5d27bbbbe22c36b1fd88406b1208876e2d37d795f5b8eaed951a459a3111"
+  },
+  "pkg:npm/connect-dynamodb@3.0.5": {
+    "archive_sha512": "010b572e67e90bf60c4fb989971b200aba5f797760290d80edc6d305213f1ec45b2577ff7746610771e6293f8941a39b2390ea9cafddd1795405b16b72a9704d",
+    "file": "connect-dynamodb-3.0.5-MIT.txt",
+    "sha256": "7ff09f4f71f0ea2fcd346ea65a8457837a9b414c2d562ea3467cb03d85ca3379"
+  },
+  "pkg:npm/exit@0.1.2": {
+    "archive_sha512": "664fde34a576cdb8e92b3aec43e9f51baa6855b12b4312742c13895da299d445622f31fe86b2eef5c757238cf0f5d05026c970044a5b4363f5a12ee70f1b3a8d",
+    "file": "exit-0.1.2-MIT.txt",
+    "sha256": "65bd93f75d6c0cdc1c9e1a39bd1814e2e34355c665e1564a1517f27c1523ab7e"
+  },
+  "pkg:npm/limiter@1.1.5": {
+    "archive_sha512": "15658c2043b1cf71b0508e13b3f22f815cba2cfbe830f82331d435f399cdea9b09c81278c8ea73aa6ebde7f879ba674b260daf5b7191e621b5d4c02447603324",
+    "file": "limiter-1.1.5-MIT.txt",
+    "sha256": "a3aebd11ea5598ef12949bf793311bf155ab7727181e3d373bd0b47813d41111"
+  },
+  "pkg:npm/parent-require@1.0.0": {
+    "archive_sha512": "d8c5c33590b869776491aa7eac104cbf4954b1f26abd7e7fd858986277c29e8ad9b773e4d3afc8391e4a79aa208604b6c34ecc2d68236ec9f26aae8f7479f62d",
+    "file": "parent-require-1.0.0-MIT.txt",
+    "sha256": "063497f3f26821fa7249e3b869392075a65b3127a11afc42150ea048e18e8f61"
+  },
+  "pkg:npm/streamsearch@1.1.0": {
+    "archive_sha512": "31c739c077a1a7d697cf56b1e9b654c98e5a7e0f6edabbf972a408de646b624182f2b5b684cd368d6bb08ed2fef8b4b9aa29d2ca18f641f2f236cb9cf95b04c6",
+    "file": "streamsearch-1.1.0-MIT.txt",
+    "sha256": "7c28463b739e2e73a49bf127d0bda427f8c55f0b37365a044c3c3f254716118b"
+  }
+}
