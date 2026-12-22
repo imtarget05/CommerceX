@@ -72,6 +72,13 @@ function sbomDependencyEdges(sbom) {
     (dependency.dependsOn ?? []).map((childRef) => `${dependency.ref}\n${childRef}`)))
 }
 
+function hasLicenseDeclaration(component) {
+  return Array.isArray(component.licenses) && component.licenses.some((entry) =>
+    typeof entry?.expression === 'string' && entry.expression.trim().length > 0 ||
+    typeof entry?.license?.id === 'string' && entry.license.id.trim().length > 0 ||
+    typeof entry?.license?.name === 'string' && entry.license.name.trim().length > 0)
+}
+
 function componentSources(sbom) {
   const property = sbom.metadata?.properties?.find((item) => item.name === 'cdx:bom:componentSrcFiles')
   if (!property || typeof property.value !== 'string') return []
@@ -89,6 +96,17 @@ export function verifySbomAgainstLock({ lock, sbom, appDirectory }) {
   })
   if (missingSources.length > 0) {
     throw new Error(`SBOM component source file(s) missing or outside app/: ${missingSources.join(', ')}`)
+  }
+
+  const componentsWithoutLicense = (sbom.components ?? [])
+    .filter((component) => !hasLicenseDeclaration(component))
+    .map((component) => component['bom-ref'] ?? component.name)
+  if (componentsWithoutLicense.length > 0) {
+    throw new Error(JSON.stringify({
+      error: 'SBOM components are missing a license id, name, or expression',
+      count: componentsWithoutLicense.length,
+      components: componentsWithoutLicense.slice(0, 20),
+    }))
   }
 
   const locked = lockIdentities(lock)

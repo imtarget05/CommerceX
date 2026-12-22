@@ -102,7 +102,10 @@ jobs:
           exit "$audit_status"
       - name: Verify SBOM source and package versions against lockfile
         if: always()
-        run: node ../scripts/verify-commerce-sbom.mjs .
+        run: |
+          node ../scripts/verify-commerce-sbom.mjs .
+          node ../scripts/verify-commerce-sbom.mjs ..
+          node ../scripts/verify-commerce-sbom.mjs ../event-relay
       - name: Upload npm audit report
         if: always()
         uses: actions/upload-artifact@v4
@@ -133,5 +136,21 @@ jobs:
         with:
           name: commercex-sbom
           path: app/SBOM.cdx.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload CommerceX root tooling SBOM
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: commercex-sbom-root
+          path: SBOM.cdx.json
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload CommerceX event-relay SBOM
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: commercex-sbom-event-relay
+          path: event-relay/SBOM.cdx.json
           if-no-files-found: error
           retention-days: 90

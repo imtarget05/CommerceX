@@ -19,8 +19,8 @@ function fixture(source = 'package-lock.json') {
     sbom: {
       metadata: { properties: [{ name: 'cdx:bom:componentSrcFiles', value: source }] },
       components: [
-        { group: '@dtc', name: 'backend', version: '0.0.1', 'bom-ref': 'pkg:npm/@dtc/backend@0.0.1' },
-        { group: '@scope', name: 'library', version: '1.2.3', 'bom-ref': 'pkg:npm/@scope/library@1.2.3' },
+        { group: '@dtc', name: 'backend', version: '0.0.1', 'bom-ref': 'pkg:npm/@dtc/backend@0.0.1', licenses: [{ license: { id: 'MIT' } }] },
+        { group: '@scope', name: 'library', version: '1.2.3', 'bom-ref': 'pkg:npm/@scope/library@1.2.3', licenses: [{ license: { id: 'MIT' } }] },
       ],
       dependencies: [{ ref: 'pkg:npm/@dtc/backend@0.0.1', dependsOn: ['pkg:npm/@scope/library@1.2.3'] }],
     },
@@ -73,6 +73,16 @@ test('rejects stale or extra SBOM package/version identities', () => {
   input.sbom.components[1].version = '1.2.2'
   try {
     assert.throws(() => verifySbomAgainstLock(input), /do not match package-lock\.json/)
+  } finally {
+    rmSync(input.appDirectory, { recursive: true, force: true })
+  }
+})
+
+test('rejects components without a license identifier, name, or expression', () => {
+  const input = fixture()
+  input.sbom.components[1].licenses = []
+  try {
+    assert.throws(() => verifySbomAgainstLock(input), /missing a license id, name, or expression/)
   } finally {
     rmSync(input.appDirectory, { recursive: true, force: true })
   }

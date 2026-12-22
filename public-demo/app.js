@@ -1,46 +1,149 @@
 const $ = id => document.getElementById(id)
-$('app').innerHTML = `<div class="grid"><section><h2>01 · Giỏ hàng</h2>
-<p>Vé TP.HCM → Đà Lạt · 450.000 ₫</p>
-<label for="qty">Số vé</label><select id="qty"><option>1</option><option>2</option><option>3</option></select>
-<div class="actions"><button id="send">Đặt vé</button><button class="light" id="drop">Đặt vé rồi mất kết nối</button></div>
-<p class="muted">Khóa yêu cầu CX-001 · Sau khi đặt, thử gửi lại rồi đổi số vé và gửi tiếp.</p>
-<output id="result"></output></section><section><h2>02 · Sổ giao dịch</h2>
-<div id="ledger"></div><button id="refund">Hoàn tiền mô phỏng</button>
-<ol id="log"></ol></section></div>
-<details><summary>Vì sao đơn không bị tạo hai lần?</summary><p>Một khóa lưu một kết quả và số vé ban đầu. Gửi lại cùng dữ liệu trả về đơn cũ. Đổi số vé gây xung đột. Bản này mô phỏng trong tab. Backend Medusa dùng PostgreSQL để lưu kết quả và kiểm soát yêu cầu đồng thời. Không có giao dịch tiền thật.</p></details>`
-let state = JSON.parse(sessionStorage.cx || '{"qty":1,"events":[]}')
-function render(message) {
-  if (message) state.events = [message,...state.events].slice(0,5)
-  sessionStorage.cx = JSON.stringify(state)
-  $('qty').value = state.qty
-  $('send').textContent = state.order ? 'Gửi lại cùng khóa' : 'Đặt vé'
-  $('drop').disabled = !!state.order
-  $('refund').disabled = !state.order
-  $('result').textContent = state.events[0] || 'Chưa gửi yêu cầu'
-  const amount = (state.order || 0)*450000
-  const money = n => n.toLocaleString('vi-VN')+' ₫'
-  $('ledger').replaceChildren()
-  for (const [name,value] of [['Đơn hàng',amount?'1 · ORD-001':'0'],['Đã thu',money(amount)],['Đã hoàn',money(state.refunded?amount:0)],['Thu ròng',money(state.refunded?0:amount)]]) {
-    const row = document.createElement('div')
-    row.className = 'line'
-    row.append(name,document.createElement('b'))
-    row.lastChild.textContent = value
-    $('ledger').append(row)
+const paths = {
+  logo:'M18 4H9L3 12l6 8h9M10 12h11m-5-5 5 5-5 5',
+  plus:'M12 5v14M5 12h14',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
+  reset:'M4 4v6h6M4 10a8 8 0 1 1 1 6',
+  arrow:'M3 12h18m-6-6 6 6-6 6',
+  close:'M6 6l12 12M6 18 18 6',
+  ticket:'M3 5h18v5a2 2 0 1 0 0 4v5H3v-5a2 2 0 1 0 0-4zM15 5v3m0 3v2m0 3v3',
+  down:'M5 12l7 7 7-7M12 4v15',
+  up:'M5 12l7-7 7 7M12 20V5',
+  pending:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2'
+}
+const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]}"/></svg>`
+const routes = [['Đà Lạt',450000],['Nha Trang',380000],['Vũng Tàu',200000],['Cần Thơ',240000]]
+const clients = ['Minh Anh','Đức Phúc','Thu Hà','Tuấn Kiệt','Gia Hân','Hải Nam','Quỳnh Chi','Thanh Tùng']
+const reasons = ['Khách đổi kế hoạch','Đặt nhầm chuyến','Chuyến bị hủy']
+const labels = {paid:'Đã thu',pending:'Chờ xác nhận',refunded:'Đã hoàn'}
+const fmt = n => n.toLocaleString('vi-VN') + ' ₫'
+const time = () => new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false})
+const initial = () => clients.map((_,i)=>({
+  id:4828-i,client:i,route:[0,2,1,3,2,0,1,3][i],qty:[2,3,1,1,2,1,2,4][i],
+  status:i===1?'pending':i===3?'refunded':'paid',reason:0,
+  time:['14:32','14:18','13:56','13:22','12:03','11:41','10:37','09:18'][i],
+  refundTime:i===3?'13:46':null
+}))
+let state = JSON.parse(sessionStorage.getItem('cx-ops-v1') || 'null') || {orders:initial(),active:4828}
+const amount = o=>routes[o.route][1]*o.qty
+const current = ()=>state.orders.find(o=>o.id===state.active)
+const badge = o=>`<span class="badge ${o.status}">${labels[o.status]}</span>`
+const options = list=>list.map((v,i)=>`<option value="${i}">${v}</option>`).join('')
+$('app').innerHTML=`
+<header><div class="wrap"><b class="brand">${icon('logo')} CommerceX</b><span class="sub">Vận hành</span><button id="reset">${icon('reset')} Đặt lại</button><span class="avatar">VH</span></div></header>
+<main class="wrap"><div class="line heading"><h1>Đơn hàng</h1><button class="primary" id="new">${icon('plus')} Tạo đơn</button></div>
+<div id="metrics"></div>
+<div class="workspace"><section>
+<div class="tools"><label>${icon('search')}<input type="search" id="search" aria-label="Tìm đơn" placeholder="Tìm mã đơn, khách hoặc điểm đến"></label>
+<select id="filter" aria-label="Trạng thái"><option value="">Tất cả trạng thái</option>${Object.entries(labels).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+<div class="row titles"><span>Đơn hàng</span><span>Khách hàng</span><span>Giá trị</span><span>Trạng thái</span></div>
+<div id="orders"></div><div id="count"></div></section>
+<aside id="detail" tabindex="-1"></aside></div>
+<footer>Dữ liệu mẫu · Không thanh toán thật</footer></main>
+<dialog id="modal" aria-labelledby="title"></dialog>`
+const simplify = s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('đ','d')
+function list(){
+  const search = simplify($('search').value.trim())
+  const filtered = state.orders.filter(o=>
+    (!$('filter').value||$('filter').value===o.status)&&
+    simplify(`CX-${o.id} ${clients[o.client]} ${routes[o.route][0]}`).includes(search))
+  $('orders').innerHTML=filtered.map(o=>`
+    <button class="row" data-order="${o.id}" aria-pressed="${state.active===o.id}">
+      <span>CX-${o.id}<small>${o.time}</small></span>
+      <span>${clients[o.client]}<small>${routes[o.route][0]} · ${o.qty} vé</small></span>
+      <span>${fmt(amount(o))}</span>${badge(o)}
+    </button>`).join('')||'<p>Không tìm thấy đơn hàng</p>'
+  $('count').textContent = filtered.length+' / '+state.orders.length+' đơn hàng'
+}
+function showDetail(){
+  if(matchMedia('(max-width: 920px)').matches) $('detail').scrollIntoView({block:'start'})
+  $('detail').focus({preventScroll:true})
+}
+function render(note=''){
+  sessionStorage.setItem('cx-ops-v1',JSON.stringify(state))
+  const sum = type=>state.orders.filter(o=>o.status===type).reduce((n,o)=>n+amount(o),0)
+  const pending = state.orders.filter(o=>o.status==='pending').length
+  $('metrics').innerHTML=[
+    ['down','Thực thu',fmt(sum('paid'))],['up','Đã hoàn',fmt(sum('refunded'))],
+    ['pending','Chờ xác nhận',pending+' đơn'],['ticket','Tổng số đơn',state.orders.length]
+  ].map(([symbol,label,value])=>`<div><i>${icon(symbol)}</i><div>${label}<strong>${value}</strong></div></div>`).join('')
+  list()
+  const o=current(), [destination,price]=routes[o.route]
+  $('detail').innerHTML=`<div class="line"><h2>CX-${o.id}</h2>${badge(o)}</div>
+    <div class="ticket"><div>${icon('ticket')} ${clients[o.client]} · ${o.qty} vé</div>
+    <b>TP.HCM ${icon('arrow')} ${destination}</b></div>
+    <div class="line"><span>Giá vé</span><b>${o.qty} × ${fmt(price)}</b></div>
+    <div class="line"><span>Tổng đơn</span><strong>${fmt(amount(o))}</strong></div>
+    ${note?`<p role="status">${note}</p>`:''}
+    ${o.status==='pending'?'<p>Chưa nhận được xác nhận thanh toán.</p><label>Số vé đối chiếu<select id="retryQty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><button id="retry" class="primary">Kiểm tra lại thanh toán</button>':o.status==='paid'?'<button id="refund">'+icon('reset')+' Hoàn tiền</button>':''}
+    <h3>Sổ giao dịch</h3>
+    ${o.status==='pending'?'<small>Đang đối chiếu giao dịch</small>':`<div class="entry">${icon('down')}<div>Thu tiền<small>PT-${o.id} · ${o.time}</small></div><b>+${fmt(amount(o))}</b></div>`}
+    ${o.status==='refunded'?`<div class="entry out">${icon('up')}<div>Hoàn tiền<small>HT-${o.id} · ${o.refundTime}</small></div><b>−${fmt(amount(o))}</b></div><small>${reasons[o.reason]}</small>`:''}
+    <div class="line total">Thực thu <b>${fmt(o.status==='paid'?amount(o):0)}</b></div>`
+  if($('retryQty')) $('retryQty').value=o.qty
+  if($('retry')) $('retry').onclick=()=>{
+    if(o.status!=='pending') return
+    if(Number($('retryQty').value)!==o.qty) return render('Số vé không khớp với đơn ban đầu')
+    o.status='paid'
+    render('Đã xác nhận thanh toán PT-'+o.id)
   }
-  $('log').replaceChildren(...state.events.map(e=>Object.assign(document.createElement('li'),{textContent:e})))
+  if($('refund')) $('refund').onclick=()=>{
+    modal('Xác nhận hoàn tiền',`<p>CX-${o.id} · ${clients[o.client]}</p><strong>${fmt(amount(o))}</strong><label>Lý do hoàn<select id="reason">${options(reasons)}</select></label><button class="primary" id="confirm">Xác nhận hoàn</button>`)
+    $('confirm').onclick=()=>{
+      if(o.status!=='paid') return
+      o.reason=Number($('reason').value)
+      o.refundTime=time()
+      o.status='refunded'
+      $('modal').close()
+      render('Đã hoàn toàn bộ giá trị đơn')
+    }
+  }
 }
-function checkout(drop) {
-  if (state.order) return render(state.order===state.qty?'200 · Đơn cũ ORD-001, không thu thêm':'409 · Số vé khác với đơn ban đầu')
-  state.order = state.qty
-  render(drop?'Mất kết nối sau khi ghi đơn. Hãy gửi lại.':'201 · Đã tạo ORD-001')
+function modal(title,body){
+  $('modal').innerHTML=`<div class="line"><h2 id="title">${title}</h2><button id="close" aria-label="Đóng">${icon('close')}</button></div>${body}`
+  $('close').onclick=()=>$('modal').close()
+  $('modal').showModal()
 }
-$('send').onclick = ()=>checkout(false)
-$('drop').onclick = ()=>checkout(true)
-$('qty').onchange = e=>{state.qty=Number(e.target.value);render()}
-$('refund').onclick = ()=>{
-  const prior = state.refunded
-  state.refunded = true
-  render(prior?'Đã hoàn trước đó, không hoàn thêm':'Đã hoàn toàn bộ')
+$('search').oninput=$('filter').onchange=list
+$('orders').onclick=e=>{
+  const row=e.target.closest('[data-order]')
+  if(!row)return
+  state.active=Number(row.dataset.order)
+  render()
+  showDetail()
 }
-$('reset').onclick = ()=>{state={qty:1,events:[]};render()}
+function clearFilters(){ $('search').value=$('filter').value='' }
+$('reset').onclick=()=>{
+  modal('Đặt lại danh sách?', '<p>Các thay đổi trong phiên này sẽ bị xóa.</p><button id="confirm" class="primary">Đặt lại</button>')
+  $('confirm').onclick=()=>{
+    state={orders:initial(),active:4828}
+    clearFilters()
+    $('modal').close()
+    render()
+  }
+}
+$('new').onclick=()=>{
+  const id=state.orders[0].id+1
+  modal('Tạo đơn hàng',`
+    <label>Khách hàng<select id="client">${options(clients)}</select></label>
+    <label>Tuyến đường<select id="route">${options(routes.map(r=>'TP.HCM → '+r[0]))}</select></label>
+    <label>Số vé<select id="qty">${[1,2,3,4,5].map(n=>'<option>'+n+'</option>').join('')}</select></label>
+    <div class="line total">Tổng thanh toán<strong id="due"></strong></div>
+    <button id="send" class="primary">Xác nhận thanh toán</button>
+    <button id="drop">Lưu đơn chờ xác nhận</button>`)
+  const update=()=>{$('due').textContent=fmt(routes[$('route').value][1]*Number($('qty').value))}
+  $('route').onchange=$('qty').onchange=update
+  update()
+  const submit=status=>{
+    if(state.orders.some(o=>o.id===id))return
+    state.orders.unshift({id,client:Number($('client').value),route:Number($('route').value),qty:Number($('qty').value),status,time:time()})
+    state.active=id
+    clearFilters()
+    $('modal').close()
+    render()
+    showDetail()
+  }
+  $('send').onclick=()=>submit('paid')
+  $('drop').onclick=()=>submit('pending')
+}
 render()
