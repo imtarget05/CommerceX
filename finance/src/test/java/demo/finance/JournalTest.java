@@ -1,7 +1,11 @@
 package demo.finance;
 
 import static org.junit.jupiter.api.Assertions.*;
+import java.security.KeyPairGenerator;
+import java.util.Base64;
 import java.util.UUID;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import java.util.concurrent.*;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
@@ -13,6 +17,15 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest
 class JournalTest {
+    @DynamicPropertySource
+    static void testSecurity(DynamicPropertyRegistry properties) throws Exception {
+        var generator = KeyPairGenerator.getInstance("RSA");
+        generator.initialize(2048);
+        var publicKey = generator.generateKeyPair().getPublic().getEncoded();
+        properties.add("finance.jwt-key", () -> Base64.getEncoder().encodeToString(publicKey));
+        properties.add("finance.issuer", () -> "https://journal-test.invalid");
+    }
+
     @Autowired Journal journal;
     @Autowired JdbcTemplate db;
     @Autowired TransactionTemplate tx;
