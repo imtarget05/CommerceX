@@ -4,6 +4,9 @@ The separate public URL, <https://commercex-lab-tan.pages.dev/>, returned HTTP
 200 on 26 Dec 2026. Its checked-in `public-demo/` code runs a synthetic browser
 scenario. It does not host the Medusa application, PostgreSQL, Redis, or the
 finance service; keep that distinction visible to recruiters.
+Cloudflare's [Pages pricing](https://developers.cloudflare.com/pages/functions/pricing/)
+states that static asset requests do not invoke Functions and are free and
+unlimited; this demo currently has no Pages Functions.
 
 The current Compose stack requires PostgreSQL and Redis. Render's [Free plan
 documentation](https://render.com/docs/free) says that Free web services spin
