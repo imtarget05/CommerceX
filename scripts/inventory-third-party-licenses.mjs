@@ -18,7 +18,7 @@ function csvCell(value) {
 }
 
 function packageNameFromLockPath(lockPath) {
-  const parts = lockPath.slice('node_modules/'.length).split('/')
+  const parts = lockPath.slice(lockPath.lastIndexOf('node_modules/') + 'node_modules/'.length).split('/')
   return parts[0].startsWith('@') ? `${parts[0]}/${parts[1]}` : parts[0]
 }
 
@@ -99,7 +99,7 @@ const noLocalLicenseFileRows = [[
 ]]
 const inventorySummary = { missingManifestCount: 0, missingManifestOptionalPlatformCount: 0, missingManifestWithSbomLicenseCount: 0 }
 for (const [lockPath, locked] of Object.entries(lock.packages ?? {})) {
-  if (!lockPath.startsWith('node_modules/')) continue
+  if (!lockPath.includes('node_modules/')) continue
   const installPath = path.join(root, 'app', lockPath)
   const manifestPath = path.join(installPath, 'package.json')
   let packageName = packageNameFromLockPath(lockPath)

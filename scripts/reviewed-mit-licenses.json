@@ -1,22 +1,22 @@
 {
-  "pkg:npm/%40medusajs/admin-bundler@2.25.0": {
-    "archive_sha512": "ee0dd86f10bc16eeba9f1ff3ffe4d10480ee5b698afd3ee4466f6ee8d27ad5cf7fb7cb670de9801cdc26d618472003e6f22ea0d1997253953e1b4a20d5049b61",
-    "file": "medusa-upstream-root-MIT-2.25.0.txt",
+  "pkg:npm/%40medusajs/admin-bundler@2.25.5": {
+    "archive_sha512": "8f4870e2bf531445e4cf936cf8578a21bbf53af03c300f40b8c6f0824cd323445375030c21059ebaf42646d68c77b995fafe66cb00f3e48ba65041acfa45708b",
+    "file": "medusa-upstream-root-MIT-2.25.5.txt",
     "sha256": "cf67cc556c17e0b00dc0c74a3d71db8dec9aae98af747a2503803a640fba9bb5"
   },
-  "pkg:npm/%40medusajs/admin-sdk@2.25.0": {
-    "archive_sha512": "2b8328a501657fd58112fa2a866c9ef7b2abff0da323912e4c589bf4da48e360a857623eb802b29c755169f32772c99d84bfda753785002a8b6e162f2c6a1a9d",
-    "file": "medusa-upstream-root-MIT-2.25.0.txt",
+  "pkg:npm/%40medusajs/admin-sdk@2.25.5": {
+    "archive_sha512": "793426f533dbb246672b79110ebdd30182022ac6c836724fbffabd2d6bb37afa5bdb6b527d6e80d59f77ca77b90c1e634fb9ab0fac5a88a7f69a4a5ce94105fd",
+    "file": "medusa-upstream-root-MIT-2.25.5.txt",
     "sha256": "cf67cc556c17e0b00dc0c74a3d71db8dec9aae98af747a2503803a640fba9bb5"
   },
-  "pkg:npm/%40medusajs/admin-shared@2.25.0": {
-    "archive_sha512": "7886d6b1039fdd6c5f14072ff435409d65d46764558dcff22c89cb4b848b011224ebfa09dd8f20d8914a6395e17bf1fbaa7e2d53de72e35652d933f5ba8a4876",
-    "file": "medusa-upstream-root-MIT-2.25.0.txt",
+  "pkg:npm/%40medusajs/admin-shared@2.25.5": {
+    "archive_sha512": "307b2884858845d539358c15755150d40a4c7b7841d8f6f7fc1ae3ecce051bfbe09a49c01dcd7d8df8e69714e00e4caf9b63a79d8df8861063f0a9667609bc7a",
+    "file": "medusa-upstream-root-MIT-2.25.5.txt",
     "sha256": "cf67cc556c17e0b00dc0c74a3d71db8dec9aae98af747a2503803a640fba9bb5"
   },
-  "pkg:npm/%40medusajs/admin-vite-plugin@2.25.0": {
-    "archive_sha512": "37bae7bfd4c4b3034cc7c10b3eda23bd6b9f1586eb9d4f0b23e868526c05d16a25ff1c1690a0ab67a258b2797c4bf37257f77704b0cc04566972b77578b9116e",
-    "file": "medusa-upstream-root-MIT-2.25.0.txt",
+  "pkg:npm/%40medusajs/admin-vite-plugin@2.25.5": {
+    "archive_sha512": "f7017ccf6de5ee30f00f4dac67cb6d14ee3977e11c9d38bc2d95b0d8d6a33c9eed8a47ad36fc0247c37555d714601419ed33aa26cd0b1df403a7f83b3b338003",
+    "file": "medusa-upstream-root-MIT-2.25.5.txt",
     "sha256": "cf67cc556c17e0b00dc0c74a3d71db8dec9aae98af747a2503803a640fba9bb5"
   },
   "pkg:npm/busboy@1.6.0": {

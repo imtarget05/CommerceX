@@ -1,5 +1,9 @@
 # CommerceX third-party notices (locally evidenced subset)
 
+## Current Medusa 2.25.5 inventory, 26 Dec 2026
+
+The app lock now pins Medusa packages to 2.25.5. The refreshed CycloneDX SBOM contains 1,324 package/version identities and no blank license fields after ten exact-artifact evidence checks. The inventory contains 1,587 lock paths; 82 optional-platform entries have no installed manifest on this host. Four admin packages at 2.25.5 have no archive-local license declaration. Their MIT attribution uses the versioned upstream source root LICENSE, with Enterprise exclusions; this is not a legal determination for every generated archive file. The sections below describe the prior 2.25.0 investigation and remain historical evidence. G10 is still partial.
+
 This file records license evidence found in the current checked-in CycloneDX SBOM and installed package metadata/license files. It is not a complete legal notice bundle. Package terms can vary by version; verify the exact shipped package artifacts before redistribution.
 
 ## Application and upstream foundation

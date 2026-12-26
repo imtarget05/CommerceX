@@ -33,9 +33,11 @@ def verify(bom, lock, evidence, directory, apply=False):
             raise ValueError(f'License evidence changed for {purl}')
         archive = record['archive_sha512']
         name = '/'.join(filter(None, [component.get('group'), component['name']]))
-        entry = lock['packages']['node_modules/' + name]
         sri = 'sha512-' + base64.b64encode(bytes.fromhex(archive)).decode()
-        if (entry['version'] != component['version'] or entry['integrity'] != sri
+        entries = [entry for path, entry in lock['packages'].items()
+                   if path.endswith('node_modules/' + name)
+                   and entry.get('version') == component['version']]
+        if (not entries or any(entry.get('integrity') != sri for entry in entries)
                 or {'alg': 'SHA-512', 'content': archive} not in component['hashes']):
             raise ValueError(f'Archive mismatch for {purl}')
         if not component.get('licenses'):
