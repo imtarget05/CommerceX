@@ -65,6 +65,8 @@ class PaymentBrokerTest {
             "value.serializer",StringSerializer.class,
             "acks","all");
         try(var producer=new KafkaProducer<String,String>(config)) {
+            // Kafka tombstones must be quarantined so the consumer can continue.
+            send(producer,event,null);
             send(producer,event,valid);
             await().atMost(Duration.ofSeconds(30)).untilAsserted(() -> {
                 assertEquals(1,db.queryForObject(
@@ -79,7 +81,7 @@ class PaymentBrokerTest {
                 assertEquals(1,db.queryForObject(
                     "SELECT count(*) FROM finance_reject WHERE reason='payload_conflict'",Integer.class)));
             await().atMost(Duration.ofSeconds(30)).untilAsserted(() ->
-                assertEquals(1,db.queryForObject(
+                assertEquals(2,db.queryForObject(
                     "SELECT count(*) FROM finance_reject WHERE reason='invalid_envelope'",Integer.class)));
         }
         assertEquals(1,db.queryForObject(

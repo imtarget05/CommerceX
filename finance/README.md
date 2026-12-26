@@ -10,6 +10,8 @@ Open work includes signed settlement imports, match and mismatch cases, scoped H
 
 ## Kafka payment projection
 
+The listener treats a Kafka tombstone or JSON `null` as an invalid envelope and records its topic/partition/offset in `finance_reject`, then continues to the next record. A disposable PostgreSQL and embedded Kafka test on 2026-12-26 sent a tombstone before a valid capture, replay, conflict and malformed object; `PaymentBrokerTest` passed 1/1 with one journal, two invalid-envelope rejects and no duplicate posting. This verifies malformed input handling in the simulator consumer, not broker authentication or production poison-message operations.
+
 Run from CommerceX with the event-relay drill prerequisites and Java/Maven installed.
 
 ```sh

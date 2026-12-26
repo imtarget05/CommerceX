@@ -40,7 +40,9 @@ public class PaymentListener {
     }
 
     private Journal.Movement parse(String value) throws JsonProcessingException {
+        if (value == null) throw new IllegalArgumentException("Missing payment envelope");
         JsonNode e = mapper.readTree(value);
+        if (e == null) throw new IllegalArgumentException("Empty payment envelope");
         String tenant = field(e,"tenant_id");
         String type = field(e,"event_type");
         String id = field(e,"event_id");
