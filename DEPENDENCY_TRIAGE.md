@@ -1,5 +1,20 @@
 # CommerceX Dependency, SBOM, and License Triage
 
+## Current tooling and app audit status, 26 Dec 2026
+
+The repository-root tooling lock now resolves `vitest@5.1.2` and
+`vite@8.4.5`. A fresh public-registry `npm audit --package-lock-only --json`
+reported **0 findings** for that lock (SHA-256
+`c80c738515dd09da27795d4bdcb91c6db1564464a47e4c083601c2f27d66fd68`).
+The root audit artifact from hosted [run 51929654558](https://github.com/imtarget05/CommerceX/actions/runs/51929654558)
+also reports zero and has SHA-256
+`cc68249c983ef11bd8c8dbe3dec028e318b017a6bc0c23ad9a36103d8f299443`,
+matching the fresh local audit JSON. The earlier root-tooling 3 moderate and
+3 critical counts below are historical findings from an older lock snapshot.
+The current app production-lock audit still reports **5 moderate, 0 high,
+0 critical** across Rushstack, `ajv` and `semver`. G06 remains open; a clean
+root tooling audit does not resolve the app findings or the `tar` range mismatch.
+
 ## npm audit status (production workspace)
 
 | Scope | Moderate | High | Critical | Exit code |
