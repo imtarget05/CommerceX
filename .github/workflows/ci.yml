@@ -82,6 +82,17 @@ jobs:
         run: mvn -q -f finance/pom.xml -Dtest=ReviewConcurrencyTest test
       - name: Kafka payment delivery and replay
         run: mvn -q -f finance/pom.xml -Dtest=PaymentBrokerTest test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: event-relay/package-lock.json
+      - name: Post-send outbox crash and replay on PostgreSQL
+        env:
+          DATABASE_URL: postgres://portfolio_test:synthetic-ci-only@127.0.0.1:5432/finance_ci
+        run: |
+          npm --prefix event-relay ci --ignore-scripts
+          node --test event-relay/outbox-postgres.test.js
   supply-chain:
     runs-on: ubuntu-latest
     defaults:
