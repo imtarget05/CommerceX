@@ -93,3 +93,25 @@ Hosted [CommerceX CI run 51918229116](https://github.com/imtarget05/CommerceX/ac
 The local command `DATABASE_URL=postgres://portfolio_test@127.0.0.1:55458/checkout_local node --test event-relay/checkout-trigger-postgres.test.js` passed 1/1 on a disposable PostgreSQL cluster. The first attempt exposed a missing `::text` cast in the test fixture's JSON constructor; the corrected test passed on a fresh cluster. The cluster was stopped. The `finance-journal` hosted job now runs this invariant check. It proves the trigger's transactional behavior on the minimum schema, not full Medusa checkout workflow, payment simulator behavior or external broker delivery. Hosted execution is pending.
 
 Hosted [CommerceX CI run 51918688196](https://github.com/imtarget05/CommerceX/actions/runs/51918688196) for commit `2fc45be` completed `Checkout and outbox transaction invariant` successfully. Finance and backend jobs passed; the workflow failed at the separate strict npm audit. This adds hosted PostgreSQL evidence for the real trigger SQL on a minimum synthetic Medusa table fixture. It does not replace the full local Medusa checkout drill or verify a production PSP/broker.
+
+## Hosted Kafka transport fixture, 26 Dec 2026
+
+`kafka-postgres.test.js` creates its own PostgreSQL schema in a disposable
+fixture database and inserts one synthetic canonical `order.completed` event.
+It calls the existing `verifyKafka` helper, which starts a separate loopback
+Apache Kafka 4.1.2 broker. The first `publishOne` send is acknowledged, then
+the injected post-ack failure leaves the outbox row unpublished. A second
+send replays the same event ID. The real `receive` path accepts the first
+delivery, identifies the second as a duplicate, and commits consumer offset 2.
+
+Local test: `DATABASE_URL=postgres://portfolio_test@127.0.0.1:55460/relay_kafka
+node --test event-relay/kafka-postgres.test.js` passed 1/1 using a temporary
+PostgreSQL cluster and the cached Kafka image. The cluster and broker stopped
+after the run. Hosted [CommerceX CI run 51928598995](https://github.com/imtarget05/CommerceX/actions/runs/51928598995)
+at `29bfc8b` also passed the `Kafka acknowledged replay on isolated PostgreSQL`
+step, with the log showing two deliveries, one inbox row and offset 2. The
+`finance-journal` and backend jobs passed; strict npm audit left the overall
+workflow failed. This test covers broker acknowledgement and receiver
+deduplication for a synthetic event. It does not cover a live Medusa checkout,
+production broker durability, external PSP behavior or an end-to-end recovery
+across hosts.
