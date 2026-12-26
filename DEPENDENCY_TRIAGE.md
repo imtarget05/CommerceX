@@ -22,7 +22,10 @@ root tooling audit does not resolve the app findings or the `tar` range mismatch
 | Production (`--omit=dev`) | 5 | 0 | 0 | 1 |
 | Full tree | 29 | 0 | 0 | 1 |
 
-No high or critical advisories. All moderate findings are in transitive dev tooling chains, not the Medusa runtime path.
+No high or critical advisories. The production dependency graph includes the
+affected `ajv`, `semver`, and `glob` versions through Medusa dependencies;
+their presence cannot be dismissed as dev-only. Exploit reachability through
+the running application has not been established.
 
 ## Vulnerable production paths
 
