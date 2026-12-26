@@ -26,6 +26,7 @@
     "@medusajs/admin-shared": "2.25.5",
     "@medusajs/caching": "2.25.5",
     "@medusajs/cli": "2.25.5",
+    "@medusajs/cloud": "2.25.5",
     "@medusajs/dashboard": "2.25.5",
     "@medusajs/draft-order": "2.25.5",
     "@medusajs/framework": "2.25.5",

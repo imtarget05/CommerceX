@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:ae47154e-9c75-4001-8d82-42d9d5a7276d",
+  "serialNumber": "urn:uuid:41058e0c-b214-4414-975e-8915dbdd33d2",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-26T07:19:48Z",
+    "timestamp": "2026-12-26T07:28:30Z",
     "tools": {
       "components": [
         {
@@ -52560,6 +52560,90 @@
     },
     {
       "group": "@medusajs",
+      "name": "cloud",
+      "version": "2.25.5",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "22b75ddec69c41593abc76af8ea084457c1882fa5501cb3ab1651cdd36970c25921ffb5edc0393b87b7d1458a5b8dd40e78c53aedc00cccba263593a10161db1"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "url": "https://opensource.org/licenses/MIT",
+            "properties": [
+              {
+                "name": "cdx:license:category",
+                "value": "Permissive"
+              },
+              {
+                "name": "cdx:license:foss",
+                "value": "true"
+              },
+              {
+                "name": "cdx:license:osiApproved",
+                "value": "true"
+              },
+              {
+                "name": "cdx:license:fsfLibre",
+                "value": "true"
+              },
+              {
+                "name": "cdx:license:deprecated",
+                "value": "false"
+              }
+            ]
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40medusajs/cloud@2.25.5",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@medusajs/cloud/-/cloud-2.25.5.tgz"
+        }
+      ],
+      "type": "library",
+      "bom-ref": "pkg:npm/@medusajs/cloud@2.25.5",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "apps/backend/package-lock.json"
+        },
+        {
+          "name": "ResolvedUrl",
+          "value": "https://registry.npmjs.org/@medusajs/cloud/-/cloud-2.25.5.tgz"
+        },
+        {
+          "name": "cdx:license:category",
+          "value": "Permissive"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 1,
+                "value": "apps/backend/package-lock.json"
+              }
+            ],
+            "concludedValue": "apps/backend/package-lock.json"
+          }
+        ]
+      },
+      "tags": [
+        "cloud"
+      ]
+    },
+    {
+      "group": "@medusajs",
       "name": "dashboard",
       "version": "2.25.5",
       "scope": "required",
@@ -66545,87 +66629,6 @@
     },
     {
       "group": "@medusajs",
-      "name": "draft-order",
-      "version": "2.25.5",
-      "scope": "required",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "a59efd70ec083db291f321500251a87605094641c8b0e85335ed36a1a8091f961d1c4634108cc9f3d8c4d65a98f881edf389b460a7e744fd9211388e103bd231"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT",
-            "url": "https://opensource.org/licenses/MIT",
-            "properties": [
-              {
-                "name": "cdx:license:category",
-                "value": "Permissive"
-              },
-              {
-                "name": "cdx:license:foss",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:osiApproved",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:fsfLibre",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:deprecated",
-                "value": "false"
-              }
-            ]
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40medusajs/draft-order@2.25.5",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/@medusajs/draft-order/-/draft-order-2.25.5.tgz"
-        }
-      ],
-      "type": "library",
-      "bom-ref": "pkg:npm/@medusajs/draft-order@2.25.5",
-      "properties": [
-        {
-          "name": "SrcFile",
-          "value": "apps/backend/package-lock.json"
-        },
-        {
-          "name": "ResolvedUrl",
-          "value": "https://registry.npmjs.org/@medusajs/draft-order/-/draft-order-2.25.5.tgz"
-        },
-        {
-          "name": "cdx:license:category",
-          "value": "Permissive"
-        }
-      ],
-      "evidence": {
-        "identity": [
-          {
-            "field": "purl",
-            "confidence": 1,
-            "methods": [
-              {
-                "technique": "manifest-analysis",
-                "confidence": 1,
-                "value": "apps/backend/package-lock.json"
-              }
-            ],
-            "concludedValue": "apps/backend/package-lock.json"
-          }
-        ]
-      }
-    },
-    {
-      "group": "@medusajs",
       "name": "test-utils",
       "version": "2.25.5",
       "scope": "required",
@@ -79812,13 +79815,13 @@
     },
     {
       "group": "@medusajs",
-      "name": "cloud",
+      "name": "currency",
       "version": "2.25.5",
       "scope": "required",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "22b75ddec69c41593abc76af8ea084457c1882fa5501cb3ab1651cdd36970c25921ffb5edc0393b87b7d1458a5b8dd40e78c53aedc00cccba263593a10161db1"
+          "content": "09f2e792cd00bf13268984afd40ba5c60f17aea546ba1575aafd950d0078e4cd12a18a322f939e640b20f470b298f27bc64f5946310c9bed9b0012a90307ba9b"
         }
       ],
       "licenses": [
@@ -79851,15 +79854,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40medusajs/cloud@2.25.5",
+      "purl": "pkg:npm/%40medusajs/currency@2.25.5",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@medusajs/cloud/-/cloud-2.25.5.tgz"
+          "url": "https://registry.npmjs.org/@medusajs/currency/-/currency-2.25.5.tgz"
         }
       ],
       "type": "library",
-      "bom-ref": "pkg:npm/@medusajs/cloud@2.25.5",
+      "bom-ref": "pkg:npm/@medusajs/currency@2.25.5",
       "properties": [
         {
           "name": "SrcFile",
@@ -79867,7 +79870,7 @@
         },
         {
           "name": "ResolvedUrl",
-          "value": "https://registry.npmjs.org/@medusajs/cloud/-/cloud-2.25.5.tgz"
+          "value": "https://registry.npmjs.org/@medusajs/currency/-/currency-2.25.5.tgz"
         },
         {
           "name": "cdx:license:category",
@@ -79889,10 +79892,169 @@
             "concludedValue": "apps/backend/package-lock.json"
           }
         ]
-      },
-      "tags": [
-        "cloud"
-      ]
+      }
+    },
+    {
+      "group": "@medusajs",
+      "name": "customer",
+      "version": "2.25.5",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "f22abbe11bf15ab3ea28c2f3d5aafc04c2cb5ed0f897d87cd9ada7f291ff80bef03152738119cbfc4675044368cb55bb84d646f6acc1a9e0c8b285f956e9539a"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "url": "https://opensource.org/licenses/MIT",
+            "properties": [
+              {
+                "name": "cdx:license:category",
+                "value": "Permissive"
+              },
+              {
+                "name": "cdx:license:foss",
+                "value": "true"
+              },
+              {
+                "name": "cdx:license:osiApproved",
+                "value": "true"
+              },
+              {
+                "name": "cdx:license:fsfLibre",
+                "value": "true"
+              },
+              {
+                "name": "cdx:license:deprecated",
+                "value": "false"
+              }
+            ]
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40medusajs/customer@2.25.5",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@medusajs/customer/-/customer-2.25.5.tgz"
+        }
+      ],
+      "type": "library",
+      "bom-ref": "pkg:npm/@medusajs/customer@2.25.5",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "apps/backend/package-lock.json"
+        },
+        {
+          "name": "ResolvedUrl",
+          "value": "https://registry.npmjs.org/@medusajs/customer/-/customer-2.25.5.tgz"
+        },
+        {
+          "name": "cdx:license:category",
+          "value": "Permissive"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 1,
+                "value": "apps/backend/package-lock.json"
+              }
+            ],
+            "concludedValue": "apps/backend/package-lock.json"
+          }
+        ]
+      }
+    },
+    {
+      "group": "@medusajs",
+      "name": "draft-order",
+      "version": "2.25.5",
+      "scope": "required",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "a59efd70ec083db291f321500251a87605094641c8b0e85335ed36a1a8091f961d1c4634108cc9f3d8c4d65a98f881edf389b460a7e744fd9211388e103bd231"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "url": "https://opensource.org/licenses/MIT",
+            "properties": [
+              {
+                "name": "cdx:license:category",
+                "value": "Permissive"
+              },
+              {
+                "name": "cdx:license:foss",
+                "value": "true"
+              },
+              {
+                "name": "cdx:license:osiApproved",
+                "value": "true"
+              },
+              {
+                "name": "cdx:license:fsfLibre",
+                "value": "true"
+              },
+              {
+                "name": "cdx:license:deprecated",
+                "value": "false"
+              }
+            ]
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40medusajs/draft-order@2.25.5",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@medusajs/draft-order/-/draft-order-2.25.5.tgz"
+        }
+      ],
+      "type": "library",
+      "bom-ref": "pkg:npm/@medusajs/draft-order@2.25.5",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "apps/backend/package-lock.json"
+        },
+        {
+          "name": "ResolvedUrl",
+          "value": "https://registry.npmjs.org/@medusajs/draft-order/-/draft-order-2.25.5.tgz"
+        },
+        {
+          "name": "cdx:license:category",
+          "value": "Permissive"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 1,
+                "value": "apps/backend/package-lock.json"
+              }
+            ],
+            "concludedValue": "apps/backend/package-lock.json"
+          }
+        ]
+      }
     },
     {
       "group": "@medusajs",
@@ -80052,313 +80214,6 @@
               }
             ],
             "concludedValue": "package-lock.json"
-          }
-        ]
-      }
-    },
-    {
-      "group": "",
-      "name": "dompurify",
-      "version": "3.5.0",
-      "scope": "optional",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "2d80b466413c3f5578d89b11613c0c7667bfd844fc4a939ce4003678e1633ff21a76f45dd9fc224f84d5cf9be47f2d17531d76692d946919139df54f34ebfdbf"
-        }
-      ],
-      "licenses": [
-        {
-          "expression": "MPL-2.0 OR Apache-2.0"
-        }
-      ],
-      "purl": "pkg:npm/dompurify@3.5.0",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.0.tgz"
-        }
-      ],
-      "type": "library",
-      "bom-ref": "pkg:npm/dompurify@3.5.0",
-      "properties": [
-        {
-          "name": "SrcFile",
-          "value": "package-lock.json"
-        },
-        {
-          "name": "ResolvedUrl",
-          "value": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.0.tgz"
-        }
-      ],
-      "evidence": {
-        "identity": [
-          {
-            "field": "purl",
-            "confidence": 1,
-            "methods": [
-              {
-                "technique": "manifest-analysis",
-                "confidence": 1,
-                "value": "package-lock.json"
-              }
-            ],
-            "concludedValue": "package-lock.json"
-          }
-        ]
-      }
-    },
-    {
-      "group": "@types",
-      "name": "trusted-types",
-      "version": "2.0.7",
-      "scope": "excluded",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "49c68f767d5d41cce06e5d101537933a65471542eddfde17260390368c95859eabdaf2e730b25f04f779dd2079d93ff71b7e95235fe0d8c65a5f47300ee5ec7f"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT",
-            "url": "https://opensource.org/licenses/MIT",
-            "properties": [
-              {
-                "name": "cdx:license:category",
-                "value": "Permissive"
-              },
-              {
-                "name": "cdx:license:foss",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:osiApproved",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:fsfLibre",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:deprecated",
-                "value": "false"
-              }
-            ]
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40types/trusted-types@2.0.7",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/@types/trusted-types/-/trusted-types-2.0.7.tgz"
-        }
-      ],
-      "type": "library",
-      "bom-ref": "pkg:npm/@types/trusted-types@2.0.7",
-      "properties": [
-        {
-          "name": "SrcFile",
-          "value": "package-lock.json"
-        },
-        {
-          "name": "cdx:npm:package:development",
-          "value": "true"
-        },
-        {
-          "name": "cdx:npm:package:optional",
-          "value": "true"
-        },
-        {
-          "name": "ResolvedUrl",
-          "value": "https://registry.npmjs.org/@types/trusted-types/-/trusted-types-2.0.7.tgz"
-        },
-        {
-          "name": "LocalNodeModulesPath",
-          "value": "node_modules/@types/trusted-types"
-        },
-        {
-          "name": "cdx:license:category",
-          "value": "Permissive"
-        }
-      ],
-      "evidence": {
-        "identity": [
-          {
-            "field": "purl",
-            "confidence": 1,
-            "methods": [
-              {
-                "technique": "manifest-analysis",
-                "confidence": 1,
-                "value": "package-lock.json"
-              }
-            ],
-            "concludedValue": "package-lock.json"
-          }
-        ]
-      }
-    },
-    {
-      "group": "@medusajs",
-      "name": "currency",
-      "version": "2.25.5",
-      "scope": "required",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "09f2e792cd00bf13268984afd40ba5c60f17aea546ba1575aafd950d0078e4cd12a18a322f939e640b20f470b298f27bc64f5946310c9bed9b0012a90307ba9b"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT",
-            "url": "https://opensource.org/licenses/MIT",
-            "properties": [
-              {
-                "name": "cdx:license:category",
-                "value": "Permissive"
-              },
-              {
-                "name": "cdx:license:foss",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:osiApproved",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:fsfLibre",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:deprecated",
-                "value": "false"
-              }
-            ]
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40medusajs/currency@2.25.5",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/@medusajs/currency/-/currency-2.25.5.tgz"
-        }
-      ],
-      "type": "library",
-      "bom-ref": "pkg:npm/@medusajs/currency@2.25.5",
-      "properties": [
-        {
-          "name": "SrcFile",
-          "value": "apps/backend/package-lock.json"
-        },
-        {
-          "name": "ResolvedUrl",
-          "value": "https://registry.npmjs.org/@medusajs/currency/-/currency-2.25.5.tgz"
-        },
-        {
-          "name": "cdx:license:category",
-          "value": "Permissive"
-        }
-      ],
-      "evidence": {
-        "identity": [
-          {
-            "field": "purl",
-            "confidence": 1,
-            "methods": [
-              {
-                "technique": "manifest-analysis",
-                "confidence": 1,
-                "value": "apps/backend/package-lock.json"
-              }
-            ],
-            "concludedValue": "apps/backend/package-lock.json"
-          }
-        ]
-      }
-    },
-    {
-      "group": "@medusajs",
-      "name": "customer",
-      "version": "2.25.5",
-      "scope": "required",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "f22abbe11bf15ab3ea28c2f3d5aafc04c2cb5ed0f897d87cd9ada7f291ff80bef03152738119cbfc4675044368cb55bb84d646f6acc1a9e0c8b285f956e9539a"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT",
-            "url": "https://opensource.org/licenses/MIT",
-            "properties": [
-              {
-                "name": "cdx:license:category",
-                "value": "Permissive"
-              },
-              {
-                "name": "cdx:license:foss",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:osiApproved",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:fsfLibre",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:deprecated",
-                "value": "false"
-              }
-            ]
-          }
-        }
-      ],
-      "purl": "pkg:npm/%40medusajs/customer@2.25.5",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/@medusajs/customer/-/customer-2.25.5.tgz"
-        }
-      ],
-      "type": "library",
-      "bom-ref": "pkg:npm/@medusajs/customer@2.25.5",
-      "properties": [
-        {
-          "name": "SrcFile",
-          "value": "apps/backend/package-lock.json"
-        },
-        {
-          "name": "ResolvedUrl",
-          "value": "https://registry.npmjs.org/@medusajs/customer/-/customer-2.25.5.tgz"
-        },
-        {
-          "name": "cdx:license:category",
-          "value": "Permissive"
-        }
-      ],
-      "evidence": {
-        "identity": [
-          {
-            "field": "purl",
-            "confidence": 1,
-            "methods": [
-              {
-                "technique": "manifest-analysis",
-                "confidence": 1,
-                "value": "apps/backend/package-lock.json"
-              }
-            ],
-            "concludedValue": "apps/backend/package-lock.json"
           }
         ]
       }
@@ -86588,6 +86443,151 @@
         {
           "name": "ResolvedUrl",
           "value": "https://registry.npmjs.org/slugify/-/slugify-1.6.9.tgz"
+        },
+        {
+          "name": "cdx:license:category",
+          "value": "Permissive"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 1,
+                "value": "package-lock.json"
+              }
+            ],
+            "concludedValue": "package-lock.json"
+          }
+        ]
+      }
+    },
+    {
+      "group": "",
+      "name": "dompurify",
+      "version": "3.5.0",
+      "scope": "optional",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "2d80b466413c3f5578d89b11613c0c7667bfd844fc4a939ce4003678e1633ff21a76f45dd9fc224f84d5cf9be47f2d17531d76692d946919139df54f34ebfdbf"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MPL-2.0 OR Apache-2.0"
+        }
+      ],
+      "purl": "pkg:npm/dompurify@3.5.0",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.0.tgz"
+        }
+      ],
+      "type": "library",
+      "bom-ref": "pkg:npm/dompurify@3.5.0",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "package-lock.json"
+        },
+        {
+          "name": "ResolvedUrl",
+          "value": "https://registry.npmjs.org/dompurify/-/dompurify-3.5.0.tgz"
+        }
+      ],
+      "evidence": {
+        "identity": [
+          {
+            "field": "purl",
+            "confidence": 1,
+            "methods": [
+              {
+                "technique": "manifest-analysis",
+                "confidence": 1,
+                "value": "package-lock.json"
+              }
+            ],
+            "concludedValue": "package-lock.json"
+          }
+        ]
+      }
+    },
+    {
+      "group": "@types",
+      "name": "trusted-types",
+      "version": "2.0.7",
+      "scope": "excluded",
+      "hashes": [
+        {
+          "alg": "SHA-512",
+          "content": "49c68f767d5d41cce06e5d101537933a65471542eddfde17260390368c95859eabdaf2e730b25f04f779dd2079d93ff71b7e95235fe0d8c65a5f47300ee5ec7f"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT",
+            "url": "https://opensource.org/licenses/MIT",
+            "properties": [
+              {
+                "name": "cdx:license:category",
+                "value": "Permissive"
+              },
+              {
+                "name": "cdx:license:foss",
+                "value": "true"
+              },
+              {
+                "name": "cdx:license:osiApproved",
+                "value": "true"
+              },
+              {
+                "name": "cdx:license:fsfLibre",
+                "value": "true"
+              },
+              {
+                "name": "cdx:license:deprecated",
+                "value": "false"
+              }
+            ]
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40types/trusted-types@2.0.7",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://registry.npmjs.org/@types/trusted-types/-/trusted-types-2.0.7.tgz"
+        }
+      ],
+      "type": "library",
+      "bom-ref": "pkg:npm/@types/trusted-types@2.0.7",
+      "properties": [
+        {
+          "name": "SrcFile",
+          "value": "package-lock.json"
+        },
+        {
+          "name": "cdx:npm:package:development",
+          "value": "true"
+        },
+        {
+          "name": "cdx:npm:package:optional",
+          "value": "true"
+        },
+        {
+          "name": "ResolvedUrl",
+          "value": "https://registry.npmjs.org/@types/trusted-types/-/trusted-types-2.0.7.tgz"
+        },
+        {
+          "name": "LocalNodeModulesPath",
+          "value": "node_modules/@types/trusted-types"
         },
         {
           "name": "cdx:license:category",
@@ -117424,6 +117424,18 @@
       ]
     },
     {
+      "ref": "pkg:npm/@medusajs/currency@2.25.5",
+      "dependsOn": [
+        "pkg:npm/@medusajs/framework@2.25.5"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@medusajs/customer@2.25.5",
+      "dependsOn": [
+        "pkg:npm/@medusajs/framework@2.25.5"
+      ]
+    },
+    {
       "ref": "pkg:npm/@medusajs/icons@2.25.0",
       "dependsOn": [
         "pkg:npm/react@19.3.1"
@@ -117457,18 +117469,11 @@
       ]
     },
     {
-      "ref": "pkg:npm/@types/trusted-types@2.0.7",
-      "dependsOn": []
-    },
-    {
-      "ref": "pkg:npm/dompurify@3.5.0",
+      "ref": "pkg:npm/@medusajs/draft-order@2.25.5",
       "dependsOn": [
-        "pkg:npm/@types/trusted-types@2.0.7"
-      ]
-    },
-    {
-      "ref": "pkg:npm/@medusajs/cloud@2.25.5",
-      "dependsOn": [
+        "pkg:npm/@ariakit/react@0.4.44",
+        "pkg:npm/@babel/runtime@8.1.8",
+        "pkg:npm/@hookform/resolvers@6.0.0",
         "pkg:npm/@medusajs/admin-sdk@2.25.5",
         "pkg:npm/@medusajs/cli@2.25.5",
         "pkg:npm/@medusajs/dashboard@2.25.5",
@@ -117478,22 +117483,17 @@
         "pkg:npm/@medusajs/test-utils@2.25.5",
         "pkg:npm/@medusajs/ui@4.3.7",
         "pkg:npm/@tanstack/react-query@5.107.1",
-        "pkg:npm/dompurify@3.5.0",
+        "pkg:npm/@uiw/react-json-view@2.0.0-alpha.46",
+        "pkg:npm/date-fns@4.4.0",
+        "pkg:npm/dequal@2.0.3",
+        "pkg:npm/lodash.debounce@4.0.8",
+        "pkg:npm/match-sorter@8.4.0",
+        "pkg:npm/radix-ui@1.8.1",
         "pkg:npm/react-dom@19.3.1",
+        "pkg:npm/react-hook-form@7.92.0",
         "pkg:npm/react-router-dom@7.18.5",
-        "pkg:npm/react@19.3.1"
-      ]
-    },
-    {
-      "ref": "pkg:npm/@medusajs/currency@2.25.5",
-      "dependsOn": [
-        "pkg:npm/@medusajs/framework@2.25.5"
-      ]
-    },
-    {
-      "ref": "pkg:npm/@medusajs/customer@2.25.5",
-      "dependsOn": [
-        "pkg:npm/@medusajs/framework@2.25.5"
+        "pkg:npm/react@19.3.1",
+        "pkg:npm/zod@4.6.7"
       ]
     },
     {
@@ -118092,11 +118092,18 @@
       ]
     },
     {
-      "ref": "pkg:npm/@medusajs/draft-order@2.25.5",
+      "ref": "pkg:npm/@types/trusted-types@2.0.7",
+      "dependsOn": []
+    },
+    {
+      "ref": "pkg:npm/dompurify@3.5.0",
       "dependsOn": [
-        "pkg:npm/@ariakit/react@0.4.44",
-        "pkg:npm/@babel/runtime@8.1.8",
-        "pkg:npm/@hookform/resolvers@6.0.0",
+        "pkg:npm/@types/trusted-types@2.0.7"
+      ]
+    },
+    {
+      "ref": "pkg:npm/@medusajs/cloud@2.25.5",
+      "dependsOn": [
         "pkg:npm/@medusajs/admin-sdk@2.25.5",
         "pkg:npm/@medusajs/cli@2.25.5",
         "pkg:npm/@medusajs/dashboard@2.25.5",
@@ -118106,17 +118113,10 @@
         "pkg:npm/@medusajs/test-utils@2.25.5",
         "pkg:npm/@medusajs/ui@4.3.7",
         "pkg:npm/@tanstack/react-query@5.107.1",
-        "pkg:npm/@uiw/react-json-view@2.0.0-alpha.46",
-        "pkg:npm/date-fns@4.4.0",
-        "pkg:npm/dequal@2.0.3",
-        "pkg:npm/lodash.debounce@4.0.8",
-        "pkg:npm/match-sorter@8.4.0",
-        "pkg:npm/radix-ui@1.8.1",
+        "pkg:npm/dompurify@3.5.0",
         "pkg:npm/react-dom@19.3.1",
-        "pkg:npm/react-hook-form@7.92.0",
         "pkg:npm/react-router-dom@7.18.5",
-        "pkg:npm/react@19.3.1",
-        "pkg:npm/zod@4.6.7"
+        "pkg:npm/react@19.3.1"
       ]
     },
     {
@@ -119675,6 +119675,7 @@
         "pkg:npm/@medusajs/admin-shared@2.25.5",
         "pkg:npm/@medusajs/caching@2.25.5",
         "pkg:npm/@medusajs/cli@2.25.5",
+        "pkg:npm/@medusajs/cloud@2.25.5",
         "pkg:npm/@medusajs/dashboard@2.25.5",
         "pkg:npm/@medusajs/draft-order@2.25.5",
         "pkg:npm/@medusajs/framework@2.25.5",
@@ -120197,7 +120198,7 @@
           ]
         }
       },
-      "timestamp": "2026-12-26T07:19:49Z",
+      "timestamp": "2026-12-26T07:28:30Z",
       "text": "This Software Bill-of-Materials (SBOM) document was created on Saturday, December 26, 2026 with cdxgen. The data was captured during the build lifecycle phase. The document describes an application named 'app' with version '1.0.0'. The package type in this SBOM is npm with 71 purl namespaces described under components. The components were identified from the source files: apps/backend/package-lock.json, package-lock.json."
     }
   ]
