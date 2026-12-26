@@ -34,6 +34,50 @@ jobs:
       - name: Test booking extension
         working-directory: .
         run: python -m unittest discover -s tests -v
+  finance-journal:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: portfolio_test
+          POSTGRES_PASSWORD: synthetic-ci-only
+          POSTGRES_DB: finance_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U portfolio_test -d finance_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SPRING_DATASOURCE_URL: >-
+        jdbc:postgresql://127.0.0.1:5432/finance_ci?currentSchema=finance_test_5a5a5a5a
+      SPRING_DATASOURCE_USERNAME: portfolio_test
+      SPRING_DATASOURCE_PASSWORD: synthetic-ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: finance/pom.xml
+      - name: Create isolated finance schema
+        env:
+          POSTGRES_CONTAINER_ID: ${{ job.services.postgres.id }}
+        run: |
+          docker exec "$POSTGRES_CONTAINER_ID" psql -X -v ON_ERROR_STOP=1 \
+            -U portfolio_test -d finance_ci -c 'CREATE SCHEMA finance_test_5a5a5a5a'
+          { echo 'SET search_path TO finance_test_5a5a5a5a;'; cat finance/src/main/resources/finance.sql; } |
+            docker exec -i "$POSTGRES_CONTAINER_ID" psql -X -v ON_ERROR_STOP=1 \
+              -U portfolio_test -d finance_ci
+      - name: Journal concurrency and rollback
+        run: mvn -q -f finance/pom.xml -Dtest=JournalTest test
+      - name: Journal persistence after fresh JVM
+        env:
+          FINANCE_VERIFY_RESTART: 'yes'
+        run: mvn -q -f finance/pom.xml -Dtest=JournalTest test
   supply-chain:
     runs-on: ubuntu-latest
     defaults:
