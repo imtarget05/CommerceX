@@ -78,6 +78,8 @@ jobs:
         env:
           FINANCE_VERIFY_RESTART: 'yes'
         run: mvn -q -f finance/pom.xml -Dtest=JournalTest test
+      - name: Twenty reviewer race and receipt rollback
+        run: mvn -q -f finance/pom.xml -Dtest=ReviewConcurrencyTest test
   supply-chain:
     runs-on: ubuntu-latest
     defaults:
