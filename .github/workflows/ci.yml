@@ -80,6 +80,8 @@ jobs:
         run: mvn -q -f finance/pom.xml -Dtest=JournalTest test
       - name: Twenty reviewer race and receipt rollback
         run: mvn -q -f finance/pom.xml -Dtest=ReviewConcurrencyTest test
+      - name: Kafka payment delivery and replay
+        run: mvn -q -f finance/pom.xml -Dtest=PaymentBrokerTest test
   supply-chain:
     runs-on: ubuntu-latest
     defaults:
