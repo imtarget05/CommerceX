@@ -43,3 +43,7 @@ All CommerceX payment flows use `pp_payment-simulator_payment-simulator` as the 
 ## tar override and `npm ls` mismatch
 
 `npm ls tar` reports `tar@8.0.2 invalid: "^7.4.0" from node_modules/@mapbox/node-pre-gyp`. This is expected: the override deliberately uses `tar@8.0.2` to avoid the high advisory, accepting the range mismatch as a documented trade-off.
+
+## Isolated Rushstack override attempt, 26 Dec 2026
+
+The archived public lockfile still resolves `@rushstack/node-core-library@5.13.0` through `@rushstack/terminal@0.15.2`. In a disposable source export, setting npm overrides to `@rushstack/terminal@0.24.12` and `@rushstack/node-core-library@5.26.0` followed by `npm install --package-lock-only --offline` left the old lock entries unchanged. Removing those entries and reinstalling with `--force` caused the Rushstack packages to disappear from `npm ls` even though Umzug retained its declared `@rushstack/ts-command-line` dependency. A TypeScript check passed, but the dependency graph was not valid evidence of a compatible fix. No override or lockfile change was applied to the release. Keep G06 open and require a clean `npm ci`, `npm ls --all`, audit, backend tests and SBOM regeneration before accepting a future upgrade.
