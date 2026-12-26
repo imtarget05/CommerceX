@@ -97,6 +97,13 @@ jobs:
         env:
           DATABASE_URL: postgres://portfolio_test:synthetic-ci-only@127.0.0.1:5432/finance_ci
         run: node --test event-relay/checkout-trigger-postgres.test.js
+      - name: Kafka acknowledged replay on isolated PostgreSQL
+        timeout-minutes: 5
+        env:
+          DATABASE_URL: postgres://portfolio_test:synthetic-ci-only@127.0.0.1:5432/finance_ci
+        run: |
+          docker pull apache/kafka:4.1.2
+          node --test event-relay/kafka-postgres.test.js
   supply-chain:
     runs-on: ubuntu-latest
     defaults:
