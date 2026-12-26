@@ -2,6 +2,8 @@
 
 [Try CommerceX in your browser](https://commercex-lab-tan.pages.dev/) · Synthetic interactive simulation. The backend and its dependencies run separately.
 
+The [public browser smoke](docs/validation/public-demo-browser.md) verifies the deployed order, refund, reset and mobile flows.
+
 This public source snapshot excludes private history and raw local execution logs. Evidence notes refer to local development revisions. Use only synthetic data and replace example credentials before running services.
 
 This independent portfolio project extends the MIT-licensed Medusa core using supported extension patterns. It uses synthetic transportation inventory concepts. Medusa's upstream locking and reservation workflows remain upstream functionality; local additions are identified in `ORIGINAL_CONTRIBUTIONS.md`.
