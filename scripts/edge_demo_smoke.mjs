@@ -5,7 +5,9 @@ const base = (process.env.EDGE_DEMO_URL || 'http://127.0.0.1:8797').replace(/\/$
 const session = randomUUID(), key = randomUUID()
 async function call(path, method = 'GET', body, origin = base) {
   const response = await fetch(base + path, {method,
-    headers: body ? {'Content-Type': 'application/json', Origin: origin} : {},
+    headers: body ? {'Content-Type': 'application/json', Origin: origin,
+      'User-Agent': 'CommerceX-e2e/1.0 (+https://github.com/imtarget05/CommerceX)'} :
+      {'User-Agent': 'CommerceX-e2e/1.0 (+https://github.com/imtarget05/CommerceX)'},
     body: body ? JSON.stringify(body) : undefined})
   const contentType = response.headers.get('content-type') || ''
   return {status: response.status, body: contentType.includes('application/json') ? await response.json() : null}

@@ -32,3 +32,25 @@ checkout, its PostgreSQL transaction behavior, Kafka delivery, Spring finance,
 refund approval, a PSP, or a full-stack cloud recovery. Those are verified
 only to the extent described in the local Medusa/finance evidence. Do not use
 the edge URL as evidence for those upstream gates.
+
+## Public deployment
+
+The owner confirmed Workers Free. The `commercex-edge-demo` D1 database was
+created in APAC and seeded with eight read-only synthetic fixture orders.
+`DEMO_DB` was bound only to the production `commercex-lab-tan` Pages project;
+the existing compatibility date stayed unchanged. Wrangler deployed the
+Function bundle and static assets. The stable
+<https://commercex-lab-tan.pages.dev/> URL passed the API smoke for concurrent
+idempotency, changed-key conflict, foreign-session denial, quantity mismatch,
+confirmation replay, persistence and reset. Chrome passed order creation,
+confirmation, reload, reset and mobile layout; the public UI omitted refund.
+Hosted [CI run 52063263808](https://github.com/imtarget05/CommerceX/actions/runs/52063263808)
+passed all five jobs, including fresh local D1 and the existing Medusa/finance
+checks.
+
+One first external API-smoke attempt received Cloudflare HTTP 403 error 1010
+for a library client signature. Repeating it passed. Cloudflare's
+[error 1010 documentation](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-1xxx-errors/error-1010/)
+identifies default non-browser user agents as a possible cause on Pages.
+The smoke client now sends a descriptive user agent; Chrome's real browser
+path also passed. This does not establish availability for every client.

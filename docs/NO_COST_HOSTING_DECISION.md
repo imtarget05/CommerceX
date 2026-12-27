@@ -1,12 +1,14 @@
-# No-cost hosting decision, 26 Dec 2026
+# No-cost hosting decision, updated 27 Dec 2026
 
-The separate public URL, <https://commercex-lab-tan.pages.dev/>, returned HTTP
-200 on 26 Dec 2026. Its checked-in `public-demo/` code runs a synthetic browser
-scenario. It does not host the Medusa application, PostgreSQL, Redis, or the
-finance service; keep that distinction visible to recruiters.
-Cloudflare's [Pages pricing](https://developers.cloudflare.com/pages/functions/pricing/)
-states that static asset requests do not invoke Functions and are free and
-unlimited; this demo currently has no Pages Functions.
+The separate public URL, <https://commercex-lab-tan.pages.dev/>, now serves a
+Pages Function backed by a private D1 database. The owner confirmed Workers
+Free; this is the account's fifth D1 database, within the documented Free
+limit of ten. The API supports only synthetic guest checkout and simulator
+confirmation. It does not host Medusa, PostgreSQL, Redis, the finance service
+or a payment provider. Public refund/admin/finance routes are absent. The
+[D1 Free plan](https://developers.cloudflare.com/d1/platform/pricing/) stops
+requests at its quotas; [Pages Functions Free requests](https://developers.cloudflare.com/pages/functions/pricing/)
+share the Workers Free daily limit.
 
 The current Compose stack requires PostgreSQL and Redis. Render's [Free plan
 documentation](https://render.com/docs/free) says that Free web services spin
@@ -21,5 +23,5 @@ and spend-limit state have not been verified here.
 Do not deploy a full-stack CommerceX demo to Render until the account's billing
 limits and a durable, private data plan are verified. A Free ephemeral service
 would not satisfy the required persistence, recovery, or finance isolation
-checks. The Pages URL can remain a clearly labeled synthetic interaction while
-the full-stack application is demonstrated from its local test evidence.
+checks. The Pages URL demonstrates a live checkout API and database for a
+synthetic sandbox. It must not be presented as a deployed Medusa/finance stack.

@@ -1,9 +1,8 @@
 # Intelligent Commerce & Transaction Platform
 
-[Try CommerceX in your browser](https://commercex-lab-tan.pages.dev/) · Synthetic interactive simulation. The backend and its dependencies run separately.
+[Try the CommerceX checkout sandbox](https://commercex-lab-tan.pages.dev/) · Live Pages API and D1 database for synthetic guest orders. Medusa and finance run separately.
 
-The [public browser smoke](docs/validation/public-demo-browser.md) verifies the deployed order, refund, reset and mobile flows.
-The [no-cost hosting decision](docs/NO_COST_HOSTING_DECISION.md) records why this URL is not yet a full-stack deployment.
+The [public API and browser evidence](docs/validation/edge-demo-d1.md) verifies checkout idempotency, payment-simulator confirmation, reload persistence, reset and mobile layout. The public API has no refund or finance mutation route. The [no-cost hosting decision](docs/NO_COST_HOSTING_DECISION.md) records why this URL is not a deployed Medusa/finance stack.
 
 This public source snapshot excludes private history and raw local execution logs. Evidence notes refer to local development revisions. Use only synthetic data and replace example credentials before running services.
 
