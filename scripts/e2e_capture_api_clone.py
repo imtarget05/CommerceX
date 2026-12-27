@@ -34,6 +34,7 @@ def main() -> int:
                '--no-privileges', input_data=backup)
         install = (b'\n'.join((ROOT / 'event-relay' / name).read_bytes()
                               for name in ('install.sql', 'install-payment-capture.sql',
+                                           'install-payment-refund.sql',
                                            'inbox.sql')))
         docker('psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '--single-transaction',
                '-U', USER, '-d', target, '-f', '-', input_data=install)
