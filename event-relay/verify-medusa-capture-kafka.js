@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
-import {execFileSync} from 'node:child_process'
+import {execFileSync,spawn} from 'node:child_process'
+import {randomUUID} from 'node:crypto'
 import {once} from 'node:events'
+import {readFileSync} from 'node:fs'
 import {createServer} from 'node:net'
 import {setTimeout as sleep} from 'node:timers/promises'
 import {Kafka,logLevel} from 'kafkajs'
@@ -21,12 +23,72 @@ await once(probe,'listening')
 const broker='127.0.0.1:'+probe.address().port
 await new Promise(resolve=>probe.close(resolve))
 const docker=(...args)=>execFileSync('docker',args,{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim()
-let container,admin,producer,consumer,timer
+let container,admin,producer,consumer,financeDb,financeProcess,timer,event
+const verifySpring=process.env.VERIFY_SPRING_FINANCE==='1'
+const financeSchema='finance_clone_'+randomUUID().replaceAll('-','')
+const financeGroup='medusa-capture-finance-'+randomUUID()
+const jar=new URL('../finance/target/finance-0.1.0.jar',import.meta.url)
+async function startFinance() {
+  financeProcess=spawn('java',['-jar',jar.pathname],{env:{...process.env,
+    SPRING_DATASOURCE_URL:`jdbc:postgresql://${url.host}${url.pathname}?currentSchema=${financeSchema}`,
+    SPRING_DATASOURCE_USERNAME:decodeURIComponent(url.username),
+    SPRING_DATASOURCE_PASSWORD:decodeURIComponent(url.password),
+    SPRING_KAFKA_BOOTSTRAP_SERVERS:broker,
+    SPRING_MAIN_WEB_APPLICATION_TYPE:'none',FINANCE_CONSUME:'true',
+    FINANCE_TOPIC:'commerce.payments.v1',FINANCE_GROUP:financeGroup},
+    stdio:'ignore'})
+}
+async function stopFinance() {
+  if(financeProcess && financeProcess.exitCode===null && financeProcess.signalCode===null){
+    financeProcess.kill('SIGTERM')
+    await once(financeProcess,'exit')
+  }
+  financeProcess=null
+}
+async function waitForFinance(expectedOffset) {
+  for(let n=0;n<80;n++){
+    if(financeProcess?.exitCode!==null || financeProcess?.signalCode!==null)throw Error('finance_jvm_exited')
+    const rows=await financeDb.query(`SELECT j.id,j.minor_amount,j.currency,j.provider_ref
+      FROM finance_inbox i JOIN finance_journal j ON j.source_event=i.event_id
+      WHERE i.event_id=$1`,[event.event_id])
+    let offset=null
+    try {
+      const offsets=await admin.fetchOffsets({groupId:financeGroup,topics:['commerce.payments.v1']})
+      offset=offsets[0].partitions[0].offset
+    } catch { /* the consumer group may not exist until Spring starts */ }
+    if(rows.rowCount===1 && offset===String(expectedOffset)){
+      assert.equal(Number(rows.rows[0].minor_amount),Number(event.body.payload.amount_minor))
+      assert.equal(rows.rows[0].currency,event.body.payload.currency)
+      assert.equal(rows.rows[0].provider_ref,captureId)
+      const {rows:[balance]}=await financeDb.query(`SELECT
+        count(*)::int AS legs,
+        sum(minor_amount) FILTER (WHERE side='DEBIT') AS debit,
+        sum(minor_amount) FILTER (WHERE side='CREDIT') AS credit
+        FROM finance_journal_line WHERE journal_id=$1`,[rows.rows[0].id])
+      assert.equal(balance.legs,2)
+      assert.equal(balance.debit,balance.credit)
+      assert.equal((await financeDb.query('SELECT count(*)::int AS n FROM finance_journal')).rows[0].n,1)
+      assert.equal((await financeDb.query('SELECT count(*)::int AS n FROM finance_inbox')).rows[0].n,1)
+      assert.equal((await financeDb.query('SELECT count(*)::int AS n FROM finance_reject')).rows[0].n,0)
+      return
+    }
+    await sleep(500)
+  }
+  throw Error('finance_journal_timeout')
+}
 try {
-  const {rows:[event]}=await db.query(`SELECT event_id,body FROM commerce_outbox
+  const {rows:[capturedEvent]}=await db.query(`SELECT event_id,body FROM commerce_outbox
     WHERE business_key=$1 AND topic='commerce.payments.v1'`,['payment.captured:'+captureId])
+  event=capturedEvent
   assert(event)
   assert.equal(event.body.aggregate_id,captureId)
+  if(verifySpring){
+    await db.query(`CREATE SCHEMA ${financeSchema}`)
+    financeDb=new pg.Client({connectionString:url.href})
+    await financeDb.connect()
+    await financeDb.query(`SET search_path TO ${financeSchema}`)
+    await financeDb.query(readFileSync(new URL('../finance/src/main/resources/finance.sql',import.meta.url),'utf8'))
+  }
   // The clone may also contain order events from this API scenario. Hold them
   // while proving the capture event through its own Kafka topic and inbox.
   await db.query("UPDATE commerce_outbox SET available_at=now()+interval '1 hour' WHERE topic<>'commerce.payments.v1' AND published_at IS NULL")
@@ -50,6 +112,7 @@ try {
   await admin.connect()
   await admin.createTopics({topics:[{topic:'commerce.payments.v1',numPartitions:1,replicationFactor:1}],waitForLeaders:true})
   await producer.connect()
+  if(verifySpring)await startFinance()
   await assert.rejects(publishOne(db,producer,()=>{throw Error('after_ack')}),/after_ack/)
   const pending=await db.query('SELECT attempts,published_at FROM commerce_outbox WHERE event_id=$1',[event.event_id])
   assert.equal(pending.rows[0].attempts,1)
@@ -79,11 +142,23 @@ try {
   assert.equal((await db.query('SELECT count(*)::int AS n FROM commerce_inbox WHERE event_id=$1',[event.event_id])).rows[0].n,1)
   const offsets=await admin.fetchOffsets({groupId:'medusa-capture-clone',topics:['commerce.payments.v1']})
   assert.equal(offsets[0].partitions[0].offset,'2')
+  if(verifySpring){
+    await waitForFinance(2)
+    await stopFinance()
+    await startFinance()
+    const body={...event.body,event_id:event.event_id}
+    await producer.send({topic:'commerce.payments.v1',acks:-1,messages:[{
+      key:JSON.stringify([body.tenant_id,body.aggregate_id]),value:JSON.stringify(body)}]})
+    await waitForFinance(3)
+  }
   console.log(JSON.stringify({result:'PASS',medusa_capture_to_kafka:true,
-    broker_ack_replayed:true,inbox_rows:1,consumer_offset:2}))
+    broker_ack_replayed:true,inbox_rows:1,consumer_offset:2,
+    spring_journal_balanced:verifySpring,spring_restart_replay_offset:verifySpring?3:null}))
 } finally {
   clearTimeout(timer)
+  await stopFinance()
   await Promise.allSettled([consumer?.disconnect(),producer?.disconnect(),admin?.disconnect()])
   if(container)docker('rm','-f',container)
+  if(financeDb)await financeDb.end()
   await db.end()
 }

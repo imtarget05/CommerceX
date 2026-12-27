@@ -19,6 +19,9 @@ BACKEND = ROOT / 'app/apps/backend'
 
 
 def main() -> int:
+    subprocess.run(['mvn', '-q', '-f', str(ROOT / 'finance/pom.xml'),
+                    '-DskipTests', 'package'], capture_output=True,
+                   check=True, timeout=120)
     target = 'commerce_capture_api_' + uuid.uuid4().hex[:12]
     source_before = int(sql(SOURCE, 'SELECT count(*) FROM capture'))
     backup = docker('pg_dump', '-U', USER, '-d', SOURCE, '-Fc')
@@ -99,6 +102,7 @@ def main() -> int:
         if report.get('result') != 'PASS' or report.get('capture_outbox_atomic_projection') is not True:
             raise RuntimeError('capture_api_drill_missing_atomic_projection')
         environment['EXPECTED_CAPTURE_ID'] = report['projected_capture_id']
+        environment['VERIFY_SPRING_FINANCE'] = '1'
         delivery = subprocess.run(['node', 'event-relay/verify-medusa-capture-kafka.js'],
                                   cwd=ROOT, env=environment, capture_output=True,
                                   text=True, timeout=150)
@@ -115,14 +119,18 @@ def main() -> int:
                   'duplicate_capture_idempotent': report.get('duplicate_capture_idempotent') is True,
                   'broker_ack_replayed': delivery_report.get('broker_ack_replayed') is True,
                   'kafka_inbox_rows': delivery_report.get('inbox_rows'),
-                  'kafka_consumer_offset': delivery_report.get('consumer_offset')}
+                  'kafka_consumer_offset': delivery_report.get('consumer_offset'),
+                  'spring_journal_balanced': delivery_report.get('spring_journal_balanced') is True,
+                  'spring_restart_replay_offset': delivery_report.get('spring_restart_replay_offset')}
         print(json.dumps(result, sort_keys=True))
         return 0 if all((result['source_capture_rows_unchanged'],
                          result['signed_webhook_processed'],
                          result['duplicate_capture_idempotent'],
                          result['broker_ack_replayed'],
                          result['kafka_inbox_rows'] == 1,
-                         result['kafka_consumer_offset'] == 2)) else 1
+                         result['kafka_consumer_offset'] == 2,
+                         result['spring_journal_balanced'],
+                         result['spring_restart_replay_offset'] == 3)) else 1
     finally:
         if server and server.poll() is None:
             os.killpg(server.pid, signal.SIGTERM)
