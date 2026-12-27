@@ -117,3 +117,10 @@ that test still hard-coded 1,587 package entries while the patched lock has
 continues to reject missing SBOM labels, review-needed rows and nonoptional
 missing manifests. The focused test passed locally; a new hosted run is needed
 for the full backend result.
+
+Hosted [run 52032875307](https://github.com/imtarget05/CommerceX/actions/runs/52032875307)
+for commit `0b343df` completed **success** in all four jobs: backend, finance-journal,
+supply-chain and public-demo-browser. The supply-chain job passed its strict
+full npm audit, SBOM source/version/edge checks and uploads. This independently
+confirms the patched lock installs and the repository tests pass on the runner.
+The upstream declared-range mismatches above remain and keep G06 PARTIAL.
