@@ -108,3 +108,12 @@ those declared ranges, as does the existing `tar@8.0.2` override under
 of package-author compatibility. Keep G06 PARTIAL until upstream ranges are
 compatible or a supported replacement passes the same tests. Hosted CI must
 verify this commit independently.
+
+Hosted [run 52032603388](https://github.com/imtarget05/CommerceX/actions/runs/52032603388)
+passed supply-chain audit and SBOM verification, finance-journal and the public
+browser demo. The backend job stopped in the license inventory test because
+that test still hard-coded 1,587 package entries while the patched lock has
+1,583. The test now derives exact package paths from the current lock and
+continues to reject missing SBOM labels, review-needed rows and nonoptional
+missing manifests. The focused test passed locally; a new hosted run is needed
+for the full backend result.
