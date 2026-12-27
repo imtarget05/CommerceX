@@ -2,7 +2,7 @@ import {setTimeout as sleep} from 'node:timers/promises'
 import pg from 'pg'
 import { Kafka, logLevel } from 'kafkajs'
 import { pathToFileURL } from 'node:url'
-import { publishOne } from './publish.js'
+import { publishOne, reconcileSimulatorPayments, reconcileCancellations } from './publish.js'
 
 import { getGapReport } from './gap-check.js'
 import { recoverCheckout } from './recover-checkout.js'
@@ -16,7 +16,8 @@ export async function runWorker(db, producer, options = {}) {
     stuckThreshold = STUCK_THRESHOLD_MINUTES,
     onAlert,
     onPublish,
-    maxIterations, signal, batchSize = 100
+    maxIterations, signal, batchSize = 100,
+    reconcilePayments = false, reconcileCancelledOrders = false
   } = options
   if (!Number.isSafeInteger(batchSize) || batchSize < 1 ||
       (maxIterations !== undefined && (!Number.isSafeInteger(maxIterations) || maxIterations < 1))) {
@@ -26,6 +27,8 @@ export async function runWorker(db, producer, options = {}) {
   while (!signal?.aborted && (maxIterations === undefined || iterations < maxIterations)) {
     iterations++
     if (options.recoverCheckouts) await recoverCheckout(db)
+    if (reconcilePayments) await reconcileSimulatorPayments(db)
+    if (reconcileCancelledOrders) await reconcileCancellations(db)
     let published = 0
     while (!signal?.aborted && published < batchSize && await publishOne(db, producer)) {
       published++
@@ -73,6 +76,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     await producer.connect()
     const result = await runWorker(db, producer, {
       recoverCheckouts: process.env.RECOVER_CHECKOUTS === '1',
+      reconcilePayments: process.env.RECONCILE_SIMULATOR_PAYMENTS === '1',
+      reconcileCancelledOrders: process.env.RECONCILE_CANCELLATIONS === '1',
       signal: shutdown.signal,
       maxIterations: process.env.WORKER_MAX_ITERATIONS === 'continuous'
         ? undefined : Number(process.env.WORKER_MAX_ITERATIONS ?? '1'),

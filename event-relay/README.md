@@ -26,7 +26,7 @@ The drill above used two disposable topics and local views. The source's failed 
 
 `gap-check.js` scans `commerce_idempotency` against `commerce_outbox` to detect orders completed in Medusa that never produced an outbox event (the checkout→outbox gap). It also reports stuck unpublished events and quarantined conflicts. Exit code 1 on any alert.
 
-`worker.js` is a continuous outbox processor: it polls `commerce_outbox`, publishes pending events through `publishOne`, and runs health checks between polls. It dispatches alerts via `alert.js` when gaps, stuck events, or conflicts are found. Set `WORKER_MAX_ITERATIONS` to bound a demo run.
+`npm --prefix event-relay run worker` starts the worker, which polls `commerce_outbox`, publishes pending events through `publishOne`, and runs health checks between polls. Set `WORKER_MAX_ITERATIONS=continuous`, `RECONCILE_SIMULATOR_PAYMENTS=1` and `RECONCILE_CANCELLATIONS=1` on this process to sweep eligible Medusa capture/refund and cancellation rows before each publication batch; the movement sweeps remain off by default for isolated outbox drills. It dispatches alerts via `alert.js` when gaps, stuck events, or conflicts are found. The movement sweeps are idempotent by business key but still occur after Medusa's own commit, so this is eventual capture-to-outbox recovery rather than one atomic transaction.
 
 `alert.js` writes structured alert entries to `ALERT_LOG` (default `/tmp/commercex-alert.log`) and stderr.
 

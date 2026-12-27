@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node publish.js"
+    "start": "node publish.js",
+    "worker": "node worker.js"
   },
   "dependencies": {
     "ajv": "8.20.0",

@@ -25,6 +25,20 @@ test('worker alerts once per iteration and stops at its limit',async()=>{
   assert.equal(result.iterations,2)
   assert.deepEqual(alerts.map(a=>[a.gapCount,a.stuckCount,a.conflictCount]),[[1,0,0],[1,0,0]])
 })
+test('configured continuous worker sweeps new payment and cancellation movements each poll',async()=>{
+  let payments=0, cancellations=0
+  const db={query:async sql=>{
+    if(sql.includes("'payment.captured' AS kind")){payments++;return {rowCount:0}}
+    if(sql.includes('INSERT INTO commerce_outbox') && sql.includes('order.cancelled')){
+      cancellations++;return {rowCount:0}
+    }
+    return {rows:[]}
+  }}
+  const result=await runWorker(db,{}, {maxIterations:2,pollInterval:1,
+    reconcilePayments:true,reconcileCancelledOrders:true})
+  assert.equal(result.iterations,2)
+  assert.deepEqual([payments,cancellations],[2,2])
+})
 test('backlog yields to health and shutdown finishes the in-flight lease',async()=>{
   const shutdown=new AbortController()
   let claimed=0, sent=0, marked=0, checks=0
