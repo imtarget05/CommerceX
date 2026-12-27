@@ -89,9 +89,9 @@ try {
     await financeDb.query(`SET search_path TO ${financeSchema}`)
     await financeDb.query(readFileSync(new URL('../finance/src/main/resources/finance.sql',import.meta.url),'utf8'))
   }
-  // The clone may also contain order events from this API scenario. Hold them
-  // while proving the capture event through its own Kafka topic and inbox.
-  await db.query("UPDATE commerce_outbox SET available_at=now()+interval '1 hour' WHERE topic<>'commerce.payments.v1' AND published_at IS NULL")
+  // The clone also contains order and refund events. Hold every other row
+  // while proving this exact capture event and its replay semantics.
+  await db.query("UPDATE commerce_outbox SET available_at=now()+interval '1 hour' WHERE event_id<>$1 AND published_at IS NULL",[event.event_id])
   container=docker('run','--pull=never','--rm','-d','-p',broker+':9092',
     '-e','KAFKA_NODE_ID=1','-e','KAFKA_PROCESS_ROLES=broker,controller',
     '-e','KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093',

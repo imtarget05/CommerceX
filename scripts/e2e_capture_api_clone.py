@@ -24,6 +24,7 @@ def main() -> int:
                    check=True, timeout=120)
     target = 'commerce_capture_api_' + uuid.uuid4().hex[:12]
     source_before = int(sql(SOURCE, 'SELECT count(*) FROM capture'))
+    source_refunds_before = int(sql(SOURCE, 'SELECT count(*) FROM refund'))
     backup = docker('pg_dump', '-U', USER, '-d', SOURCE, '-Fc')
     docker('createdb', '-U', USER, target)
     server = None
@@ -103,6 +104,19 @@ def main() -> int:
         if report.get('result') != 'PASS' or report.get('capture_outbox_atomic_projection') is not True:
             raise RuntimeError('capture_api_drill_missing_atomic_projection')
         environment['EXPECTED_CAPTURE_ID'] = report['projected_capture_id']
+        refund = subprocess.run(['node', 'scripts/e2e-refund-approval-clone.mjs'],
+                                cwd=ROOT, env=environment, capture_output=True,
+                                text=True, timeout=150)
+        if refund.returncode:
+            diagnostic = (refund.stderr + '\n' + refund.stdout)[-900:]
+            for secret in (password, webhook_secret, environment['DATABASE_URL'],
+                           environment['JWT_SECRET'], environment['COOKIE_SECRET'],
+                           publishable):
+                diagnostic = diagnostic.replace(secret, '[redacted]')
+            raise RuntimeError(f'refund_api_drill_failed_exit_{refund.returncode}: {diagnostic}')
+        refund_report = json.loads(refund.stdout.strip().splitlines()[-1])
+        if refund_report.get('result') != 'PASS' or refund_report.get('real_api_refund_outbox') is not True:
+            raise RuntimeError('refund_api_drill_missing_outbox_evidence')
         environment['VERIFY_SPRING_FINANCE'] = '1'
         delivery = subprocess.run(['node', 'event-relay/verify-medusa-capture-kafka.js'],
                                   cwd=ROOT, env=environment, capture_output=True,
@@ -114,7 +128,9 @@ def main() -> int:
             raise RuntimeError('capture_kafka_drill_missing_replay_evidence')
         cloned_after = int(sql(target, 'SELECT count(*) FROM capture'))
         result = {'result': 'PASS', 'api_capture_projected_to_outbox': True,
+                  'api_refund_projected_to_outbox': refund_report['real_api_refund_outbox'],
                   'source_capture_rows_unchanged': int(sql(SOURCE, 'SELECT count(*) FROM capture')) == source_before,
+                  'source_refund_rows_unchanged': int(sql(SOURCE, 'SELECT count(*) FROM refund')) == source_refunds_before,
                   'clone_capture_rows_added': cloned_after - cloned_before,
                   'signed_webhook_processed': report.get('inbox_processed') is True,
                   'duplicate_capture_idempotent': report.get('duplicate_capture_idempotent') is True,
@@ -125,6 +141,8 @@ def main() -> int:
                   'spring_restart_replay_offset': delivery_report.get('spring_restart_replay_offset')}
         print(json.dumps(result, sort_keys=True))
         return 0 if all((result['source_capture_rows_unchanged'],
+                         result['source_refund_rows_unchanged'],
+                         result['api_refund_projected_to_outbox'],
                          result['signed_webhook_processed'],
                          result['duplicate_capture_idempotent'],
                          result['broker_ack_replayed'],
