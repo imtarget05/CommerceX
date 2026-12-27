@@ -12,9 +12,11 @@ Use local test credentials only. The drill requires an existing eligible single-
 
 Observed with Ajv 8.20.0 — rollback, process exit after send, lease expiry simulation, replay and durable inbox passed. Outcomes were accepted, duplicate, conflict. Node emitted TimeoutNegativeWarning. The relay production dependency audit reported zero vulnerabilities, scoped to this package.
 
-The outbox shares the checkout completion marker transaction. Atomicity with the earlier Medusa order creation is unproven. No live checkout migration was installed by this drill. Remaining work includes cancellation and atomic payment event capture, deployed workers, conflict alerts, schema evolution and downstream finance journal verification.
+The outbox shares the checkout completion marker transaction. Atomicity with the earlier Medusa order creation is unproven. No live checkout migration was installed by this drill. Remaining work includes deployed workers, conflict alerts, schema evolution and downstream finance journal verification.
 
 ## Simulator payment reconciliation
+
+`install-payment-capture.sql` is a separate, idempotent installation after `install.sql` on a reviewed Medusa PostgreSQL schema. Its `AFTER INSERT` trigger projects a uniquely linked, valid simulator capture into `commerce_outbox` in the same transaction as the capture row. Invalid or not-yet-linked captures are left in Medusa's ledger for the existing reconciliation sweep and gap monitor; the trigger must not turn a valid Medusa capture into a payment failure. The disposable PostgreSQL test `capture-trigger-postgres.test.js` proves rollback visibility, the exact 1,250-cent canonical event, and late-link sweep recovery on a minimum schema. The trigger has not been installed on the populated Medusa database by this test; real Medusa capture timing, multi-host delivery and refund atomicity remain unverified.
 
 Set RECONCILE_SIMULATOR_PAYMENTS=1 on the configured one-shot publisher to scan existing simulator history before draining. Leave unset to skip backfill. This requires the outbox and both Kafka topics. Each capture or successful refund has its own immutable movement ID as provider_ref and aggregate key, with payment session as attempt_id. The single-tenant demo accepts integral minor amounts in EUR/USD/VND and a unique linked order. Unlinked, ambiguous or unsupported records are skipped. Corrections to existing IDs, source deletions between sweeps and skipped-row reporting remain open.
 
