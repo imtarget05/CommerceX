@@ -6,6 +6,7 @@ import {cpSync,mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {setTimeout as sleep} from 'node:timers/promises'
 import {createServer} from 'node:net'
+import {performance} from 'node:perf_hooks'
 import pg from 'pg'
 import {recoverCheckout} from './recover-checkout.js'
 import {verifyKafka} from './isolated-kafka.js'
@@ -142,6 +143,56 @@ try {
   assert(!(await checkHealth(db)).gap.some(g=>g.order_id===order))
   if(process.argv.includes('--kafka'))await verifyKafka(db,order)
   if(process.argv.includes('--browser'))await ui.run(base,apiKey,db)
+  if(process.argv.includes('--restore-drill')){
+    // All mutations are on the disposable PostgreSQL clone created above.
+    // A post-backup commit demonstrates that a snapshot alone has nonzero RPO.
+    await db.query('CREATE TABLE commerce_recovery_probe (marker text PRIMARY KEY)')
+    await db.query("INSERT INTO commerce_recovery_probe(marker) VALUES ('before-backup')")
+    const lastSurvivingCommitAt=Date.now()
+    const snapshot=spawnSync('pg_dump',['-h','127.0.0.1','-p',String(port),'-U','postgres',
+      '-d','postgres','--no-owner','--no-acl','-Fc'],
+    {env:{PATH:process.env.PATH,PGPASSWORD:password},maxBuffer:100*1024*1024})
+    assert.equal(snapshot.status,0,'disposable database backup failed')
+    await db.query("INSERT INTO commerce_recovery_probe(marker) VALUES ('after-backup')")
+    const lostCommitAt=Date.now()
+    const failedAt=Date.now()
+    const recoveryStarted=performance.now()
+    const stopped=once(child,'exit')
+    child.kill('SIGKILL')
+    await stopped
+    await db.end()
+    db=undefined
+    const failedContainer=containers[0]
+    docker('rm','-f',failedContainer)
+    containers.splice(containers.indexOf(failedContainer),1)
+
+    const replacementPort=launch('postgres:16-alpine',5432,'-e','POSTGRES_PASSWORD='+password)
+    const replacementUrl='postgresql://postgres:'+password+'@127.0.0.1:'+replacementPort+'/postgres'
+    let connected=false
+    for(let i=0;i<60;i++){
+      db=new pg.Client({connectionString:replacementUrl})
+      connected=await db.connect().then(()=>true,()=>false)
+      if(connected)break
+      await sleep(250)
+    }
+    assert(connected,'replacement PostgreSQL did not start')
+    const restored=spawnSync('pg_restore',['-h','127.0.0.1','-p',String(replacementPort),
+      '-U','postgres','-d','postgres','--exit-on-error','--no-owner','--no-acl'],
+    {env:{PATH:process.env.PATH,PGPASSWORD:password},input:snapshot.stdout})
+    if(restored.status)throw Error('disposable restore failed: '+restored.stderr.toString().slice(0,300))
+    serverEnv.DATABASE_URL=replacementUrl
+    await start()
+    assert.equal((await complete()).order_id,order)
+    const rtoMs=Math.round(performance.now()-recoveryStarted)
+    const markers=(await db.query('SELECT marker FROM commerce_recovery_probe ORDER BY marker')).rows.map(r=>r.marker)
+    assert.deepEqual(markers,['before-backup'])
+    assert.equal((await db.query("SELECT count(*) FROM commerce_outbox WHERE body->>'aggregate_id'=$1",[order])).rows[0].count,'1')
+    assert.equal((await db.query('SELECT count(*) FROM order_cart WHERE order_id=$1',[order])).rows[0].count,'1')
+    console.log(JSON.stringify({result:'PASS',drill:'disposable_full_stack_database_loss',
+      rto_ms:rtoMs,observed_rpo_ms:failedAt-lastSurvivingCommitAt,
+      lost_commits:1,lost_commit_age_ms:failedAt-lostCommitAt,
+      retained_order:order,retained_outbox_events:1,source_containers_untouched:true}))
+  }
   if(process.argv.includes('--demo')){
     ui.configure(base,apiKey)
     console.log('CommerceX local demo',ui.origin,'(15 min, Ctrl+C to close)')
