@@ -140,6 +140,7 @@ try {
      WHERE i.event_id=$1`, [eventId, session.id, collection.id])
   const row = db.rows[0]
   let captureOutbox = null
+  let projectedCaptureId = null
   if (process.env.VERIFY_CAPTURE_OUTBOX === '1') {
     const projected = await pool.query(`SELECT c.id AS capture_id,b.body
       FROM capture c JOIN payment p ON p.id=c.payment_id
@@ -150,6 +151,7 @@ try {
       projected.rows[0].body.payload.order_ref === row?.order_id &&
       projected.rows[0].body.payload.amount_minor === Number(session.amount) *
         (session.currency_code?.toUpperCase() === 'VND' ? 1 : 100)
+    if (captureOutbox) projectedCaptureId = projected.rows[0].capture_id
   }
   const result = { result: 'PASS', accepted_status: accepted.status, claimed_status: claimed.status,
     process_status: processed.status, inbox_processed: Boolean(row?.processed_at),
@@ -160,7 +162,8 @@ try {
     provider_success_before_processor_recovery: simulatedProviderCaptureRecovered,
     scheduled_reconciliation_recovered: scheduledReconciliationRecovered,
     amount_mismatch_denied: mismatchAmount.accepted === 202 && mismatchAmount.process.status === 409,
-    mismatch_review_status: mismatchReviewStatus, capture_outbox_atomic_projection: captureOutbox }
+    mismatch_review_status: mismatchReviewStatus, capture_outbox_atomic_projection: captureOutbox,
+    projected_capture_id: projectedCaptureId }
   if (processed.status !== 200 || !row?.processed_at || !row?.payment_id || !row?.captured_at || !row?.order_id ||
       !result.duplicate_capture_idempotent || !result.late_authorization_after_capture_idempotent || !result.provider_success_before_processor_recovery ||
       scheduledReconciliationRecovered === false || !result.amount_mismatch_denied || mismatchReviewStatus !== 200 ||

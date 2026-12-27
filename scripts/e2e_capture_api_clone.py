@@ -29,8 +29,9 @@ def main() -> int:
     try:
         docker('pg_restore', '-U', USER, '-d', target, '--no-owner',
                '--no-privileges', input_data=backup)
-        install = ((ROOT / 'event-relay/install.sql').read_bytes() + b'\n' +
-                   (ROOT / 'event-relay/install-payment-capture.sql').read_bytes())
+        install = (b'\n'.join((ROOT / 'event-relay' / name).read_bytes()
+                              for name in ('install.sql', 'install-payment-capture.sql',
+                                           'inbox.sql')))
         docker('psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '--single-transaction',
                '-U', USER, '-d', target, '-f', '-', input_data=install)
         cloned_before = int(sql(target, 'SELECT count(*) FROM capture'))
@@ -97,16 +98,31 @@ def main() -> int:
         report = json.loads(run.stdout.strip().splitlines()[-1])
         if report.get('result') != 'PASS' or report.get('capture_outbox_atomic_projection') is not True:
             raise RuntimeError('capture_api_drill_missing_atomic_projection')
+        environment['EXPECTED_CAPTURE_ID'] = report['projected_capture_id']
+        delivery = subprocess.run(['node', 'event-relay/verify-medusa-capture-kafka.js'],
+                                  cwd=ROOT, env=environment, capture_output=True,
+                                  text=True, timeout=150)
+        if delivery.returncode:
+            raise RuntimeError(f'capture_kafka_drill_failed_exit_{delivery.returncode}')
+        delivery_report = json.loads(delivery.stdout.strip().splitlines()[-1])
+        if delivery_report.get('result') != 'PASS':
+            raise RuntimeError('capture_kafka_drill_missing_replay_evidence')
         cloned_after = int(sql(target, 'SELECT count(*) FROM capture'))
         result = {'result': 'PASS', 'api_capture_projected_to_outbox': True,
                   'source_capture_rows_unchanged': int(sql(SOURCE, 'SELECT count(*) FROM capture')) == source_before,
                   'clone_capture_rows_added': cloned_after - cloned_before,
                   'signed_webhook_processed': report.get('inbox_processed') is True,
-                  'duplicate_capture_idempotent': report.get('duplicate_capture_idempotent') is True}
+                  'duplicate_capture_idempotent': report.get('duplicate_capture_idempotent') is True,
+                  'broker_ack_replayed': delivery_report.get('broker_ack_replayed') is True,
+                  'kafka_inbox_rows': delivery_report.get('inbox_rows'),
+                  'kafka_consumer_offset': delivery_report.get('consumer_offset')}
         print(json.dumps(result, sort_keys=True))
         return 0 if all((result['source_capture_rows_unchanged'],
                          result['signed_webhook_processed'],
-                         result['duplicate_capture_idempotent'])) else 1
+                         result['duplicate_capture_idempotent'],
+                         result['broker_ack_replayed'],
+                         result['kafka_inbox_rows'] == 1,
+                         result['kafka_consumer_offset'] == 2)) else 1
     finally:
         if server and server.poll() is None:
             os.killpg(server.pid, signal.SIGTERM)
