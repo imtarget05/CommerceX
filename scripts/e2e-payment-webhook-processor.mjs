@@ -15,7 +15,8 @@ const publishableKeyResult = publishableKeyInput.startsWith('pk_')
 const publishableKey = publishableKeyResult.rows[0]?.token
 if (!publishableKey) throw new Error('A valid local publishable key was not found')
 
-const credentials = JSON.parse(await readFile(new URL('../.codex-local/medusa-reconciliation-user.json', import.meta.url), 'utf8'))
+const credentialFile = process.env.MEDUSA_E2E_USER_FILE ?? new URL('../.codex-local/medusa-reconciliation-user.json', import.meta.url)
+const credentials = JSON.parse(await readFile(credentialFile, 'utf8'))
 async function jsonRequest(path, { method = 'GET', body, token, publishable = false, headers = {} } = {}) {
   const response = await fetch(`${baseUrl}${path}`, {
     method,
@@ -138,6 +139,18 @@ try {
       LEFT JOIN "order" o ON o.id=opc.order_id
      WHERE i.event_id=$1`, [eventId, session.id, collection.id])
   const row = db.rows[0]
+  let captureOutbox = null
+  if (process.env.VERIFY_CAPTURE_OUTBOX === '1') {
+    const projected = await pool.query(`SELECT c.id AS capture_id,b.body
+      FROM capture c JOIN payment p ON p.id=c.payment_id
+      JOIN commerce_outbox b ON b.business_key='payment.captured:'||c.id
+      WHERE p.payment_session_id=$1 AND c.deleted_at IS NULL`, [session.id])
+    captureOutbox = projected.rowCount === 1 &&
+      projected.rows[0].body.aggregate_id === projected.rows[0].capture_id &&
+      projected.rows[0].body.payload.order_ref === row?.order_id &&
+      projected.rows[0].body.payload.amount_minor === Number(session.amount) *
+        (session.currency_code?.toUpperCase() === 'VND' ? 1 : 100)
+  }
   const result = { result: 'PASS', accepted_status: accepted.status, claimed_status: claimed.status,
     process_status: processed.status, inbox_processed: Boolean(row?.processed_at),
     payment_created: Boolean(row?.payment_id), payment_captured: Boolean(row?.captured_at), order_created: Boolean(row?.order_id),
@@ -147,10 +160,11 @@ try {
     provider_success_before_processor_recovery: simulatedProviderCaptureRecovered,
     scheduled_reconciliation_recovered: scheduledReconciliationRecovered,
     amount_mismatch_denied: mismatchAmount.accepted === 202 && mismatchAmount.process.status === 409,
-    mismatch_review_status: mismatchReviewStatus }
+    mismatch_review_status: mismatchReviewStatus, capture_outbox_atomic_projection: captureOutbox }
   if (processed.status !== 200 || !row?.processed_at || !row?.payment_id || !row?.captured_at || !row?.order_id ||
       !result.duplicate_capture_idempotent || !result.late_authorization_after_capture_idempotent || !result.provider_success_before_processor_recovery ||
-      scheduledReconciliationRecovered === false || !result.amount_mismatch_denied || mismatchReviewStatus !== 200) {
+      scheduledReconciliationRecovered === false || !result.amount_mismatch_denied || mismatchReviewStatus !== 200 ||
+      captureOutbox === false) {
     result.result = 'FAIL'
     result.error_code = processed.payload.message ?? row?.processing_error ?? 'processor did not persist expected payment/order state'
     console.log(JSON.stringify(result))
