@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
 import {execFileSync,spawn,spawnSync} from 'node:child_process'
 import {once} from 'node:events'
-import {cpSync,mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs'
+import {cpSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {setTimeout as sleep} from 'node:timers/promises'
 import {createServer} from 'node:net'
@@ -61,7 +61,8 @@ try {
   writeFileSync(file,original.replace(marker,marker+'\nif(key === '+JSON.stringify(key)+') process.exit(73);'))
   const password=randomUUID()
   const port=launch('postgres:16-alpine',5432,'-e','POSTGRES_PASSWORD='+password)
-  const redis='redis://127.0.0.1:'+launch('redis:7-alpine',6379)
+  let redis='redis://127.0.0.1:'+launch('redis:7-alpine',6379)
+  const redisContainer=containers.at(-1)
   const url='postgresql://postgres:'+password+'@127.0.0.1:'+port+'/postgres'
   const dump=spawnSync('pg_dump',['-h',source.hostname,'-p',source.port,'-U',source.username,'-d','medusa',
     '--no-owner','--no-acl','-Fc'],{env:{PATH:process.env.PATH,PGPASSWORD:decodeURIComponent(source.password)},maxBuffer:100*1024*1024})
@@ -148,12 +149,18 @@ try {
     // A post-backup commit demonstrates that a snapshot alone has nonzero RPO.
     await db.query('CREATE TABLE commerce_recovery_probe (marker text PRIMARY KEY)')
     await db.query("INSERT INTO commerce_recovery_probe(marker) VALUES ('before-backup')")
+    assert.equal(docker('exec',redisContainer,'redis-cli','SET','commerce:restore:before','present'),'OK')
     const lastSurvivingCommitAt=Date.now()
     const snapshot=spawnSync('pg_dump',['-h','127.0.0.1','-p',String(port),'-U','postgres',
       '-d','postgres','--no-owner','--no-acl','-Fc'],
     {env:{PATH:process.env.PATH,PGPASSWORD:password},maxBuffer:100*1024*1024})
     assert.equal(snapshot.status,0,'disposable database backup failed')
+    assert.equal(docker('exec',redisContainer,'redis-cli','SAVE'),'OK')
+    const redisRestorePath=staging+'/redis-restore'
+    mkdirSync(redisRestorePath)
+    docker('cp',redisContainer+':/data/dump.rdb',redisRestorePath+'/dump.rdb')
     await db.query("INSERT INTO commerce_recovery_probe(marker) VALUES ('after-backup')")
+    assert.equal(docker('exec',redisContainer,'redis-cli','SET','commerce:restore:after','lost'),'OK')
     const lostCommitAt=Date.now()
     const failedAt=Date.now()
     const recoveryStarted=performance.now()
@@ -165,8 +172,12 @@ try {
     const failedContainer=containers[0]
     docker('rm','-f',failedContainer)
     containers.splice(containers.indexOf(failedContainer),1)
+    docker('rm','-f',redisContainer)
+    containers.splice(containers.indexOf(redisContainer),1)
 
     const replacementPort=launch('postgres:16-alpine',5432,'-e','POSTGRES_PASSWORD='+password)
+    redis='redis://127.0.0.1:'+launch('redis:7-alpine',6379,'-v',redisRestorePath+':/data')
+    const replacementRedisContainer=containers.at(-1)
     const replacementUrl='postgresql://postgres:'+password+'@127.0.0.1:'+replacementPort+'/postgres'
     let connected=false
     for(let i=0;i<60;i++){
@@ -181,16 +192,19 @@ try {
     {env:{PATH:process.env.PATH,PGPASSWORD:password},input:snapshot.stdout})
     if(restored.status)throw Error('disposable restore failed: '+restored.stderr.toString().slice(0,300))
     serverEnv.DATABASE_URL=replacementUrl
+    for(const name of ['REDIS_URL','LOCKING_REDIS_URL','EVENTS_REDIS_URL'])serverEnv[name]=redis
     await start()
     assert.equal((await complete()).order_id,order)
     const rtoMs=Math.round(performance.now()-recoveryStarted)
     const markers=(await db.query('SELECT marker FROM commerce_recovery_probe ORDER BY marker')).rows.map(r=>r.marker)
     assert.deepEqual(markers,['before-backup'])
+    assert.equal(docker('exec',replacementRedisContainer,'redis-cli','GET','commerce:restore:before'),'present')
+    assert.equal(docker('exec',replacementRedisContainer,'redis-cli','GET','commerce:restore:after'),'')
     assert.equal((await db.query("SELECT count(*) FROM commerce_outbox WHERE body->>'aggregate_id'=$1",[order])).rows[0].count,'1')
     assert.equal((await db.query('SELECT count(*) FROM order_cart WHERE order_id=$1',[order])).rows[0].count,'1')
-    console.log(JSON.stringify({result:'PASS',drill:'disposable_full_stack_database_loss',
+    console.log(JSON.stringify({result:'PASS',drill:'disposable_full_stack_postgres_redis_loss',
       rto_ms:rtoMs,observed_rpo_ms:failedAt-lastSurvivingCommitAt,
-      lost_commits:1,lost_commit_age_ms:failedAt-lostCommitAt,
+      lost_commits:1,lost_redis_writes:1,lost_commit_age_ms:failedAt-lostCommitAt,
       retained_order:order,retained_outbox_events:1,source_containers_untouched:true}))
   }
   if(process.argv.includes('--demo')){
