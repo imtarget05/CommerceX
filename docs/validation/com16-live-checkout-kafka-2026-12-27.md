@@ -33,7 +33,22 @@ This joins the real Medusa checkout path, the installed PostgreSQL trigger,
 the canonical outbox projection and an isolated real Kafka/inbox replay in
 one local run. The Medusa order workflow and checkout receipt are still
 separate transactions, so this does **not** prove atomic order creation with
-the outbox. The broker had one node and no durability/failover drill. The
+the outbox. The [workflow boundary review](../architecture/checkout-outbox-atomicity.md)
+explains why an early order/link trigger could publish a false completed event.
+The broker had one node and no durability/failover drill. The
 Spring finance journal did not consume this event; external PSP settlement,
 multi-host availability and production throughput remain unproven. COM-16
 and the related release gates remain partial on those conditions.
+
+## Checkout recovery guard follow-up
+
+On the same date, `npm --prefix app/apps/backend run build` passed (two
+pre-existing refund-route lint warnings). `event-relay/verify-checkout-gap.js`
+passed against the local Medusa PostgreSQL fixture. `event-relay/verify-http-crash.js`
+passed against an isolated PostgreSQL/Redis clone: it injected process exit
+after order creation, denied a fresh competing claim (409), denied both HTTP
+and worker recovery while the simulator payment was canceled (409/zero
+recoveries and no outbox row), then restored the payment and recovered one
+intent with one outbox projection and stable replay order ID. The test uses
+Medusa's `pp_system_default` payment simulator. It does not prove external
+payment provider settlement or atomicity with Medusa's earlier order insert.

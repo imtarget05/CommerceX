@@ -69,6 +69,11 @@ const simulatedCrash = await pool.query(`UPDATE commerce_idempotency SET status=
   response_status=NULL,updated_at=now() WHERE scope=$1 AND request_key=$2 AND status='completed'`,
   [`cart-complete:${cart.id}`, idempotencyKey])
 if (simulatedCrash.rowCount !== 1) throw new Error('Could not inject the post-order/pre-ack idempotency recovery state')
+const premature = await complete()
+if (premature.status !== 409) throw new Error('Fresh processing claim returned a completed order')
+await pool.query(`UPDATE commerce_idempotency SET updated_at=now()-interval '6 minutes'
+  WHERE scope=$1 AND request_key=$2 AND status='processing'`,
+  [`cart-complete:${cart.id}`, idempotencyKey])
 const replay = await request(`/store/idempotent-carts/${cart.id}/complete`, {
   method: 'POST', idempotencyKey,
 })
@@ -85,5 +90,6 @@ if (links.rows[0]?.count !== 1 || idempotency.rows[0]?.status !== 'completed' ||
 console.log(JSON.stringify({
   result: 'PASS', cart_id: cart.id, order_id: winner.payload.order_id, idempotency_key: idempotencyKey,
   concurrent_statuses: concurrent.map(({ status }) => status), durable_order_links: links.rows[0].count,
-  idempotent_replay_same_order: true, post_order_pre_ack_recovery: true, payment_provider: 'pp_system_default',
+  idempotent_replay_same_order: true, fresh_claim_denied: true,
+  post_order_pre_ack_recovery: true, payment_provider: 'pp_system_default',
 }, null, 2))

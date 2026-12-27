@@ -32,12 +32,12 @@ async function start() {
   const port=probe.address().port
   await new Promise(resolve=>probe.close(resolve))
   base='http://127.0.0.1:'+port
-  child=spawn(process.execPath,[root+'app/node_modules/@medusajs/cli/cli.js','start','-H','127.0.0.1','-p',String(port)],
+  child=spawn(process.execPath,[root+'app/apps/backend/node_modules/@medusajs/cli/cli.js','start','-H','127.0.0.1','-p',String(port)],
     {cwd,env:serverEnv,stdio:['ignore','pipe','pipe']})
   let logs=''
   for(const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{logs=(logs+chunk).slice(-50000)})
   for(let i=0;i<180;i++){
-    if(child.exitCode!==null) throw Error('startup failed '+[...logs.matchAll(/"message":"([^"]*)"/g)].map(m=>m[1].split('Require stack')[0].slice(0,200)).join(' ').replace(/\w+:\/\/[^\s]+/g,'[url]').slice(-600))
+    if(child.exitCode!==null) throw Error('startup failed '+logs.replace(/\w+:\/\/[^\s]+/g,'[url]').replace(/(secret|password|token)\s*[=:]\s*[^\s,]+/gi,'$1=[redacted]').slice(-1000))
     if((await fetch(base+'/health',{signal:AbortSignal.timeout(1000)}).catch(()=>null))?.ok)return
     await sleep(500)
   }
@@ -110,11 +110,27 @@ try {
   assert.equal(linked.rowCount,1)
   const order=linked.rows[0].order_id
   assert.equal((await db.query('SELECT count(*) FROM commerce_outbox')).rows[0].count,'0')
-  assert.equal((await db.query("UPDATE commerce_idempotency SET updated_at=now()-interval '6 minutes' WHERE request_key=$1 AND status='processing'",[key])).rowCount,1)
-  assert.equal(await recoverCheckout(db),1)
-  assert.equal(await recoverCheckout(db),0)
   writeFileSync(file,original)
   await start()
+  const premature=await fetch(base+'/store/idempotent-carts/'+cart.id+'/complete',{
+    method:'POST',headers:{'x-publishable-api-key':apiKey,'content-type':'application/json',
+      'Idempotency-Key':key},body:'{}',signal:AbortSignal.timeout(45000)})
+  assert.equal(premature.status,409,'fresh processing claim must not publish a completed order')
+  assert.equal((await db.query('SELECT count(*) FROM commerce_outbox')).rows[0].count,'0')
+  assert.equal((await db.query("UPDATE commerce_idempotency SET updated_at=now()-interval '6 minutes' WHERE request_key=$1 AND status='processing'",[key])).rowCount,1)
+  const canceled=await db.query(`UPDATE payment SET canceled_at=now()
+    WHERE payment_collection_id IN (SELECT payment_collection_id FROM order_payment_collection WHERE order_id=$1)
+      AND canceled_at IS NULL RETURNING id`,[order])
+  assert.equal(canceled.rowCount,1)
+  assert.equal(await recoverCheckout(db),0,'canceled payment must not complete a checkout claim')
+  const unconfirmed=await fetch(base+'/store/idempotent-carts/'+cart.id+'/complete',{
+    method:'POST',headers:{'x-publishable-api-key':apiKey,'content-type':'application/json',
+      'Idempotency-Key':key},body:'{}',signal:AbortSignal.timeout(45000)})
+  assert.equal(unconfirmed.status,409)
+  assert.equal((await db.query('SELECT count(*) FROM commerce_outbox')).rows[0].count,'0')
+  await db.query('UPDATE payment SET canceled_at=NULL WHERE id=$1',[canceled.rows[0].id])
+  assert.equal(await recoverCheckout(db),1)
+  assert.equal(await recoverCheckout(db),0)
   assert.equal((await complete()).order_id,order)
   assert.equal((await db.query('SELECT order_id FROM order_cart WHERE cart_id=$1 AND deleted_at IS NULL',[cart.id])).rowCount,1)
   assert.equal((await db.query("SELECT event_id FROM commerce_outbox WHERE body->>'aggregate_id'=$1",[order])).rowCount,1)
@@ -141,7 +157,7 @@ try {
       process.once('SIGTERM',stop)
     })
   }
-  console.log('PASS HTTP exit 73 after order creation, one recovered intent, restarted HTTP replay same order')
+  console.log('PASS HTTP crash, fresh claim denied, canceled payment denied, one recovered intent, replay same order')
 } finally {
   if(child && child.exitCode===null && !child.signalCode){child.kill('SIGKILL');await once(child,'exit')}
   ui?.close()
