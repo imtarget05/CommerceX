@@ -25,3 +25,16 @@ annotations; the starter product fixture and workflow remain upstream work.
 This compares one pinned snapshot aligned to the Medusa 2.25.5 dependency,
 not a verified initial template revision. It does not cover the starter's
 storefront, Medusa monorepo internals, generated files or license permission.
+
+## Current commit recheck, 2026-12-27
+
+Fetched the same exact DTC starter commit into a fresh temporary checkout and
+reran the comparison against CommerceX commit `55d4b94`. The
+[current backend manifest](docs/provenance/dtc-starter-backend-55d4b94.json)
+again records 32 shared paths, 26 identical files, six modified files and 80
+CommerceX-only backend paths. The six modified-file hashes, identical-file
+list and CommerceX-only path list are identical to the older manifest above.
+This verifies that the tracked backend comparison did not drift between those
+two CommerceX commits; it does not extend the comparison to other source trees
+or establish legal authorship. The script now accepts `--portfolio-commit` and
+defaults to the current `HEAD`, recording the resolved commit in its output.
