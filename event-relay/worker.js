@@ -35,13 +35,14 @@ export async function runWorker(db, producer, options = {}) {
       if (onPublish) await onPublish()
     }
     if (signal?.aborted) break
-    const { gap, stuck, conflicts } = await checkHealth(db, stuckThreshold)
-    if (gap.length > 0 || stuck.length > 0 || conflicts.length > 0) {
+    const { gap, stuck, conflicts, paymentGap } = await checkHealth(db, stuckThreshold, reconcilePayments)
+    if (gap.length > 0 || stuck.length > 0 || conflicts.length > 0 || paymentGap.length > 0) {
       const alert = {
         type: 'health',
         gapCount: gap.length,
         stuckCount: stuck.length,
         conflictCount: conflicts.length,
+        paymentGapCount: paymentGap.length,
         checkedAt: new Date().toISOString()
       }
       if (onAlert) await onAlert(alert)
@@ -58,8 +59,8 @@ export async function runWorker(db, producer, options = {}) {
   return { iterations }
 }
 
-export function checkHealth(db, threshold = STUCK_THRESHOLD_MINUTES) {
-  return getGapReport(db, threshold)
+export function checkHealth(db, threshold = STUCK_THRESHOLD_MINUTES, includePaymentGaps = false) {
+  return getGapReport(db, threshold, includePaymentGaps)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

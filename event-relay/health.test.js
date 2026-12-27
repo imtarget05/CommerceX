@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {checkHealth,runWorker} from './worker.js'
+import {detectPaymentOutboxGap} from './gap-check.js'
 
 test('health routes gaps, overdue deliveries and conflicts independently',async()=>{
   const db={query:async(sql,args)=>{
@@ -25,10 +26,26 @@ test('worker alerts once per iteration and stops at its limit',async()=>{
   assert.equal(result.iterations,2)
   assert.deepEqual(alerts.map(a=>[a.gapCount,a.stuckCount,a.conflictCount]),[[1,0,0],[1,0,0]])
 })
+test('payment movement gap query applies an age bound and reports unresolved records',async()=>{
+  const db={query:async(sql,args)=>{
+    assert.match(sql,/FROM capture c/)
+    assert.match(sql,/FROM refund r/)
+    assert.match(sql,/b\.business_key=m\.kind\|\|':'\|\|m\.id/)
+    assert.deepEqual(args,[9])
+    return {rows:[{kind:'payment.captured',movement_id:'cap-1',reason:'ready_unprojected'}]}
+  }}
+  assert.deepEqual(await detectPaymentOutboxGap(db,9),
+    [{kind:'payment.captured',movement_id:'cap-1',reason:'ready_unprojected'}])
+})
 test('configured continuous worker sweeps new payment and cancellation movements each poll',async()=>{
-  let payments=0, cancellations=0
+  let payments=0, cancellations=0, gapQueries=0
   const db={query:async sql=>{
-    if(sql.includes("'payment.captured' AS kind")){payments++;return {rowCount:0}}
+    if(sql.includes("'payment.captured' AS kind") && sql.includes('INSERT INTO commerce_outbox')){
+      payments++;return {rowCount:0}
+    }
+    if(sql.includes('FROM capture c') && sql.includes('LEFT JOIN commerce_outbox')){
+      gapQueries++;return {rows:[]}
+    }
     if(sql.includes('INSERT INTO commerce_outbox') && sql.includes('order.cancelled')){
       cancellations++;return {rowCount:0}
     }
@@ -37,7 +54,21 @@ test('configured continuous worker sweeps new payment and cancellation movements
   const result=await runWorker(db,{}, {maxIterations:2,pollInterval:1,
     reconcilePayments:true,reconcileCancelledOrders:true})
   assert.equal(result.iterations,2)
-  assert.deepEqual([payments,cancellations],[2,2])
+  assert.deepEqual([payments,cancellations,gapQueries],[2,2,2])
+})
+test('worker alert includes aged payment movement gaps',async()=>{
+  const alerts=[]
+  const db={query:async sql=>{
+    if(sql.includes('FROM capture c') && sql.includes('LEFT JOIN commerce_outbox')){
+      return {rows:[{movement_id:'capture-1',reason:'ready_unprojected'}]}
+    }
+    if(sql.includes('INSERT INTO commerce_outbox')) return {rowCount:0}
+    return {rows:[]}
+  }}
+  await runWorker(db,{}, {maxIterations:1,reconcilePayments:true,onAlert:a=>alerts.push(a)})
+  assert.equal(alerts.length,1)
+  assert.equal(alerts[0].paymentGapCount,1)
+  assert.equal(alerts[0].gapCount,0)
 })
 test('backlog yields to health and shutdown finishes the in-flight lease',async()=>{
   const shutdown=new AbortController()

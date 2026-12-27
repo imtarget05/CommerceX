@@ -28,6 +28,8 @@ The drill above used two disposable topics and local views. The source's failed 
 
 `npm --prefix event-relay run worker` starts the worker, which polls `commerce_outbox`, publishes pending events through `publishOne`, and runs health checks between polls. Set `WORKER_MAX_ITERATIONS=continuous`, `RECONCILE_SIMULATOR_PAYMENTS=1` and `RECONCILE_CANCELLATIONS=1` on this process to sweep eligible Medusa capture/refund and cancellation rows before each publication batch; the movement sweeps remain off by default for isolated outbox drills. It dispatches alerts via `alert.js` when gaps, stuck events, or conflicts are found. The movement sweeps are idempotent by business key but still occur after Medusa's own commit, so this is eventual capture-to-outbox recovery rather than one atomic transaction.
 
+With payment reconciliation enabled, worker health also scans simulator capture and approved refund movements older than the configured threshold that still lack an outbox row. The alert reports `paymentGapCount`; rows without a unique order link are classified `missing_or_ambiguous_order_link`, while linked rows are `ready_unprojected`. Run `CHECK_PAYMENT_GAPS=1 node event-relay/gap-check.js` to inspect the same gap independently. A disposable PostgreSQL integration test covers a published capture, missing link, approved refund, pending approval and fresh capture. It does not prove the full Medusa payment workflow or guarantee that every movement can be projected without manual review.
+
 `alert.js` writes structured alert entries to `ALERT_LOG` (default `/tmp/commercex-alert.log`) and stderr.
 
 Order cancellation reconciliation

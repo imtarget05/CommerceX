@@ -109,6 +109,10 @@ jobs:
         env:
           DATABASE_URL: postgres://portfolio_test:synthetic-ci-only@127.0.0.1:5432/finance_ci
         run: node --test event-relay/checkout-trigger-postgres.test.js
+      - name: Payment movement gap detection on PostgreSQL
+        env:
+          DATABASE_URL: postgres://portfolio_test:synthetic-ci-only@127.0.0.1:5432/finance_ci
+        run: node --test event-relay/payment-gap-postgres.test.js
       - name: Kafka acknowledged replay on isolated PostgreSQL
         timeout-minutes: 5
         env:
