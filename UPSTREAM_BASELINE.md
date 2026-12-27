@@ -13,7 +13,9 @@ The upstream Medusa checkout itself was not installed or run as a standalone bas
 The official `medusajs/dtc-starter` snapshot at
 `2d111f3161e210a6d2fa807044d1ec0200cf665e` was cloned read-only into
 temporary storage. [`scripts/compare-dtc-starter-backend.py`](scripts/compare-dtc-starter-backend.py)
-produced the [tracked backend hash manifest](docs/provenance/dtc-starter-backend-2d111f3.json):
+produced the [tracked backend hash manifest](docs/provenance/dtc-starter-backend-2d111f3.json).
+The CommerceX side is pinned to `3a079e6d1c00b47ebac4fc8eef888cd45aba2a85`,
+so the manifest remains reproducible after later changes. It records
 32 starter paths, 32 shared paths, 26 identical files, six modified files,
 zero starter-only backend paths and 80 portfolio-only backend paths. The six
 modified paths are `medusa-config.ts`, `package.json`, `src/api/middlewares.ts`,

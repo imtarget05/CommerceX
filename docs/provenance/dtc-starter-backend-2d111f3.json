@@ -68,6 +68,7 @@
       "starter_sha256": "491c6d1746b80b6fbd42d78d29b3398328b79298055d3718350a7a34394bf9d4"
     }
   ],
+  "portfolio_commit": "3a079e6d1c00b47ebac4fc8eef888cd45aba2a85",
   "portfolio_only": [
     "LICENSE",
     "src/api/admin/allocation/recommend/__tests__/route.unit.spec.ts",
@@ -150,7 +151,7 @@
     "src/migration-scripts/20270113-assistant-cart-action-audit.ts",
     "src/modules/payment-simulator/index.ts"
   ],
-  "scope": "tracked apps/backend paths only; selected snapshot comparison, not an authorship audit",
+  "scope": "tracked apps/backend paths only at pinned commits; selected snapshot comparison, not an authorship audit",
   "starter_only": [],
   "upstream_commit": "2d111f3161e210a6d2fa807044d1ec0200cf665e",
   "upstream_url": "https://github.com/medusajs/dtc-starter"

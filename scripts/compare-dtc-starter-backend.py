@@ -8,32 +8,34 @@ import subprocess
 from pathlib import Path
 
 STARTER_COMMIT = '2d111f3161e210a6d2fa807044d1ec0200cf665e'
+PORTFOLIO_COMMIT = '3a079e6d1c00b47ebac4fc8eef888cd45aba2a85'
 STARTER_PREFIX = 'apps/backend/'
 PORTFOLIO_PREFIX = 'app/apps/backend/'
 
 
-def tracked(root: Path, prefix: str) -> set[str]:
-    names = subprocess.check_output(['git', '-C', str(root), 'ls-files', '-z'])
+def tracked(root: Path, commit: str, prefix: str) -> set[str]:
+    names = subprocess.check_output(['git', '-C', str(root), 'ls-tree', '-r', '--name-only', '-z', commit])
     return {name.decode('utf-8')[len(prefix):] for name in names.split(b'\0')
             if name and name.decode('utf-8').startswith(prefix)}
 
 
-def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def sha256(root: Path, commit: str, path: str) -> str:
+    contents = subprocess.check_output(['git', '-C', str(root), 'show', f'{commit}:{path}'])
+    return hashlib.sha256(contents).hexdigest()
 
 
 def compare(starter: Path, portfolio: Path) -> dict:
     actual = subprocess.check_output(['git', '-C', str(starter), 'rev-parse', 'HEAD'], text=True).strip()
     if actual != STARTER_COMMIT:
         raise ValueError('unexpected_dtc_starter_commit')
-    upstream = tracked(starter, STARTER_PREFIX)
-    current = tracked(portfolio, PORTFOLIO_PREFIX)
+    upstream = tracked(starter, STARTER_COMMIT, STARTER_PREFIX)
+    current = tracked(portfolio, PORTFOLIO_COMMIT, PORTFOLIO_PREFIX)
     common = upstream & current
     identical = []
     modified = []
     for name in sorted(common):
-        upstream_hash = sha256(starter / STARTER_PREFIX / name)
-        current_hash = sha256(portfolio / PORTFOLIO_PREFIX / name)
+        upstream_hash = sha256(starter, STARTER_COMMIT, STARTER_PREFIX + name)
+        current_hash = sha256(portfolio, PORTFOLIO_COMMIT, PORTFOLIO_PREFIX + name)
         if upstream_hash == current_hash:
             identical.append(name)
         else:
@@ -42,7 +44,8 @@ def compare(starter: Path, portfolio: Path) -> dict:
     return {
         'upstream_url': 'https://github.com/medusajs/dtc-starter',
         'upstream_commit': actual,
-        'scope': 'tracked apps/backend paths only; selected snapshot comparison, not an authorship audit',
+        'portfolio_commit': PORTFOLIO_COMMIT,
+        'scope': 'tracked apps/backend paths only at pinned commits; selected snapshot comparison, not an authorship audit',
         'counts': {'starter': len(upstream), 'portfolio': len(current),
                    'common': len(common), 'identical': len(identical),
                    'modified': len(modified), 'starter_only': len(upstream - current),
