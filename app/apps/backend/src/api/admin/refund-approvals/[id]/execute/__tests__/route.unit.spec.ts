@@ -230,14 +230,20 @@ describe('refund execution request boundary', () => {
       { rowCount: undefined, rows: [] },
     ]) clientQuery.mockResolvedValueOnce(result)
     const release = jest.fn<() => void>()
-    connect.mockReset().mockResolvedValue({ query: clientQuery, release })
+    const completionQuery = jest.fn<FakeQuery>()
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rowCount: 1, rows: [] })
+      .mockResolvedValueOnce({ rowCount: 1, rows: [] })
+      .mockResolvedValueOnce({ rows: [] })
+    const completionRelease = jest.fn<() => void>()
+    connect.mockReset()
+      .mockResolvedValueOnce({ query: clientQuery, release })
+      .mockResolvedValueOnce({ query: completionQuery, release: completionRelease })
     const workflowRun = jest.fn<(input: unknown) => Promise<WorkflowResult>>()
       .mockResolvedValue({ errors: [], transaction: { hasFinished: () => true } })
     refundPaymentWorkflow.mockReturnValue({ run: workflowRun })
     poolQuery.mockReset()
       .mockResolvedValueOnce({ rowCount: 1, rows: [{ id: 'refund_test_1', amount: '90071992547409.91' }] })
-      .mockResolvedValueOnce({ rowCount: 1, rows: [] })
-      .mockResolvedValueOnce({ rowCount: 1, rows: [] })
     const req = {
       auth_context: { actor_id: 'user_finance_1' },
       get: (name: string) => name === 'Idempotency-Key' ? 'refund-execute-key' : undefined,
@@ -252,6 +258,11 @@ describe('refund execution request boundary', () => {
       input: expect.objectContaining({ amount: '90071992547409.91' }),
     }))
     expect(release).toHaveBeenCalledTimes(1)
+    expect(completionQuery.mock.calls.map(([sql]) => sql)).toEqual([
+      'BEGIN', expect.stringContaining('UPDATE commerce_refund_execution'),
+      expect.stringContaining('UPDATE commerce_refund_approval'), 'COMMIT',
+    ])
+    expect(completionRelease).toHaveBeenCalledTimes(1)
   })
 
   it('marks the outcome uncertain when the workflow finishes without a matching durable refund', async () => {

@@ -138,15 +138,30 @@ export const POST = async (req: AuthenticatedMedusaRequest, res: MedusaResponse)
     }
     const response = { approval_id: approval!.id, order_id: approval!.order_id, payment_id: approval!.payment_id,
       refund_id: refund.rows[0].id, amount_minor: amountMinor, payment_mode: 'local_simulator_only' }
-    await pool.query(`UPDATE commerce_refund_execution SET status='completed',response=$3,updated_at=now()
-                      WHERE approval_id=$1 AND request_key=$2`, [approval!.id, key, response])
-    await pool.query(`UPDATE commerce_refund_approval SET status='completed',response=$2,completed_at=now(),updated_at=now()
-                      WHERE id=$1`, [approval!.id, response])
+    const completion = await pool.connect()
+    try {
+      await completion.query('BEGIN')
+      const execution = await completion.query(
+        `UPDATE commerce_refund_execution SET status='completed',response=$3,updated_at=now()
+          WHERE approval_id=$1 AND request_key=$2 AND status='processing'`, [approval!.id, key, response])
+      if (execution.rowCount !== 1) throw new Error('Refund execution changed before completion')
+      const finalized = await completion.query(
+        `UPDATE commerce_refund_approval SET status='completed',response=$2,completed_at=now(),updated_at=now()
+          WHERE id=$1 AND status='executing'`, [approval!.id, response])
+      if (finalized.rowCount !== 1) throw new Error('Refund approval changed before completion')
+      await completion.query('COMMIT')
+    } catch (error) {
+      await completion.query('ROLLBACK').catch(() => undefined)
+      throw error
+    } finally {
+      completion.release()
+    }
     return res.status(200).json(response)
   } catch (_error) {
     await pool.query(`UPDATE commerce_refund_execution SET status='uncertain',updated_at=now()
-                      WHERE approval_id=$1 AND request_key=$2`, [approval!.id, key]).catch(() => undefined)
-    await pool.query(`UPDATE commerce_refund_approval SET status='uncertain',updated_at=now() WHERE id=$1`, [approval!.id]).catch(() => undefined)
+                      WHERE approval_id=$1 AND request_key=$2 AND status<>'completed'`, [approval!.id, key]).catch(() => undefined)
+    await pool.query(`UPDATE commerce_refund_approval SET status='uncertain',updated_at=now()
+                      WHERE id=$1 AND status<>'completed'`, [approval!.id]).catch(() => undefined)
     return res.status(503).json({ message: 'Refund outcome requires reconciliation; do not retry with a new key', retryable: false })
   }
 }
