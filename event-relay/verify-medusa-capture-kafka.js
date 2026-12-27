@@ -16,6 +16,8 @@ assert.equal(url.port,'55432')
 assert.match(url.pathname,/^\/commerce_capture_api_[a-f0-9]{12}$/)
 const captureId=process.env.EXPECTED_CAPTURE_ID
 assert.match(captureId,/^[A-Za-z0-9_-]+$/)
+const refundId=process.env.EXPECTED_REFUND_ID
+assert.match(refundId,/^[A-Za-z0-9_-]+$/)
 const db=new pg.Client({connectionString:url.href})
 await db.connect()
 const probe=createServer().listen(0,'127.0.0.1')
@@ -45,21 +47,21 @@ async function stopFinance() {
   }
   financeProcess=null
 }
-async function waitForFinance(expectedOffset) {
+async function waitForFinance(targetEvent,expectedOffset,expectedCount) {
   for(let n=0;n<80;n++){
     if(financeProcess?.exitCode!==null || financeProcess?.signalCode!==null)throw Error('finance_jvm_exited')
     const rows=await financeDb.query(`SELECT j.id,j.minor_amount,j.currency,j.provider_ref
       FROM finance_inbox i JOIN finance_journal j ON j.source_event=i.event_id
-      WHERE i.event_id=$1`,[event.event_id])
+      WHERE i.event_id=$1`,[targetEvent.event_id])
     let offset=null
     try {
       const offsets=await admin.fetchOffsets({groupId:financeGroup,topics:['commerce.payments.v1']})
       offset=offsets[0].partitions[0].offset
     } catch { /* the consumer group may not exist until Spring starts */ }
     if(rows.rowCount===1 && offset===String(expectedOffset)){
-      assert.equal(Number(rows.rows[0].minor_amount),Number(event.body.payload.amount_minor))
-      assert.equal(rows.rows[0].currency,event.body.payload.currency)
-      assert.equal(rows.rows[0].provider_ref,captureId)
+      assert.equal(Number(rows.rows[0].minor_amount),Number(targetEvent.body.payload.amount_minor))
+      assert.equal(rows.rows[0].currency,targetEvent.body.payload.currency)
+      assert.equal(rows.rows[0].provider_ref,targetEvent.body.aggregate_id)
       const {rows:[balance]}=await financeDb.query(`SELECT
         count(*)::int AS legs,
         sum(minor_amount) FILTER (WHERE side='DEBIT') AS debit,
@@ -67,8 +69,8 @@ async function waitForFinance(expectedOffset) {
         FROM finance_journal_line WHERE journal_id=$1`,[rows.rows[0].id])
       assert.equal(balance.legs,2)
       assert.equal(balance.debit,balance.credit)
-      assert.equal((await financeDb.query('SELECT count(*)::int AS n FROM finance_journal')).rows[0].n,1)
-      assert.equal((await financeDb.query('SELECT count(*)::int AS n FROM finance_inbox')).rows[0].n,1)
+      assert.equal((await financeDb.query('SELECT count(*)::int AS n FROM finance_journal')).rows[0].n,expectedCount)
+      assert.equal((await financeDb.query('SELECT count(*)::int AS n FROM finance_inbox')).rows[0].n,expectedCount)
       assert.equal((await financeDb.query('SELECT count(*)::int AS n FROM finance_reject')).rows[0].n,0)
       return
     }
@@ -79,9 +81,13 @@ async function waitForFinance(expectedOffset) {
 try {
   const {rows:[capturedEvent]}=await db.query(`SELECT event_id,body FROM commerce_outbox
     WHERE business_key=$1 AND topic='commerce.payments.v1'`,['payment.captured:'+captureId])
+  const {rows:[refundEvent]}=await db.query(`SELECT event_id,body FROM commerce_outbox
+    WHERE business_key=$1 AND topic='commerce.payments.v1'`,['payment.refunded:'+refundId])
   event=capturedEvent
-  assert(event)
+  assert(event && refundEvent)
   assert.equal(event.body.aggregate_id,captureId)
+  assert.equal(refundEvent.body.aggregate_id,refundId)
+  assert.equal(refundEvent.body.event_type,'payment.refunded')
   if(verifySpring){
     await db.query(`CREATE SCHEMA ${financeSchema}`)
     financeDb=new pg.Client({connectionString:url.href})
@@ -143,17 +149,26 @@ try {
   const offsets=await admin.fetchOffsets({groupId:'medusa-capture-clone',topics:['commerce.payments.v1']})
   assert.equal(offsets[0].partitions[0].offset,'2')
   if(verifySpring){
-    await waitForFinance(2)
+    await waitForFinance(event,2,1)
     await stopFinance()
     await startFinance()
     const body={...event.body,event_id:event.event_id}
     await producer.send({topic:'commerce.payments.v1',acks:-1,messages:[{
       key:JSON.stringify([body.tenant_id,body.aggregate_id]),value:JSON.stringify(body)}]})
-    await waitForFinance(3)
+    await waitForFinance(event,3,1)
+    await db.query("UPDATE commerce_outbox SET available_at=now() WHERE event_id=$1",[refundEvent.event_id])
+    await assert.rejects(publishOne(db,producer,()=>{throw Error('refund_after_ack')}),/refund_after_ack/)
+    const pendingRefund=await db.query('SELECT attempts,published_at FROM commerce_outbox WHERE event_id=$1',[refundEvent.event_id])
+    assert.equal(pendingRefund.rows[0].attempts,1)
+    assert.equal(pendingRefund.rows[0].published_at,null)
+    await db.query('UPDATE commerce_outbox SET available_at=now() WHERE event_id=$1',[refundEvent.event_id])
+    assert(await publishOne(db,producer))
+    await waitForFinance(refundEvent,5,2)
   }
   console.log(JSON.stringify({result:'PASS',medusa_capture_to_kafka:true,
     broker_ack_replayed:true,inbox_rows:1,consumer_offset:2,
-    spring_journal_balanced:verifySpring,spring_restart_replay_offset:verifySpring?3:null}))
+    spring_journal_balanced:verifySpring,spring_restart_replay_offset:verifySpring?3:null,
+    spring_refund_journal_balanced:verifySpring,spring_refund_replay_offset:verifySpring?5:null}))
 } finally {
   clearTimeout(timer)
   await stopFinance()

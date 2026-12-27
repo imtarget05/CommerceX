@@ -117,6 +117,7 @@ def main() -> int:
         refund_report = json.loads(refund.stdout.strip().splitlines()[-1])
         if refund_report.get('result') != 'PASS' or refund_report.get('real_api_refund_outbox') is not True:
             raise RuntimeError('refund_api_drill_missing_outbox_evidence')
+        environment['EXPECTED_REFUND_ID'] = refund_report['projected_refund_id']
         environment['VERIFY_SPRING_FINANCE'] = '1'
         delivery = subprocess.run(['node', 'event-relay/verify-medusa-capture-kafka.js'],
                                   cwd=ROOT, env=environment, capture_output=True,
@@ -138,7 +139,9 @@ def main() -> int:
                   'kafka_inbox_rows': delivery_report.get('inbox_rows'),
                   'kafka_consumer_offset': delivery_report.get('consumer_offset'),
                   'spring_journal_balanced': delivery_report.get('spring_journal_balanced') is True,
-                  'spring_restart_replay_offset': delivery_report.get('spring_restart_replay_offset')}
+                  'spring_restart_replay_offset': delivery_report.get('spring_restart_replay_offset'),
+                  'spring_refund_journal_balanced': delivery_report.get('spring_refund_journal_balanced') is True,
+                  'spring_refund_replay_offset': delivery_report.get('spring_refund_replay_offset')}
         print(json.dumps(result, sort_keys=True))
         return 0 if all((result['source_capture_rows_unchanged'],
                          result['source_refund_rows_unchanged'],
@@ -149,7 +152,9 @@ def main() -> int:
                          result['kafka_inbox_rows'] == 1,
                          result['kafka_consumer_offset'] == 2,
                          result['spring_journal_balanced'],
-                         result['spring_restart_replay_offset'] == 3)) else 1
+                         result['spring_restart_replay_offset'] == 3,
+                         result['spring_refund_journal_balanced'],
+                         result['spring_refund_replay_offset'] == 5)) else 1
     finally:
         if server and server.poll() is None:
             os.killpg(server.pid, signal.SIGTERM)

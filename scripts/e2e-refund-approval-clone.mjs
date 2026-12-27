@@ -72,7 +72,8 @@ try {
   assert.equal(result.body.payload.order_ref,movement.order_id)
   assert.equal(result.body.payload.amount_minor,1)
   console.log(JSON.stringify({result:'PASS',real_api_refund_outbox:true,
-    approval_completed:true,execution_completed:true,replay_idempotent:true}))
+    approval_completed:true,execution_completed:true,replay_idempotent:true,
+    projected_refund_id:first.refund_id}))
 } finally {
   await db.end()
 }
