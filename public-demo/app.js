@@ -25,12 +25,15 @@ const initial = () => clients.map((_,i)=>({
   refundTime:i===3?'13:46':null
 }))
 let state = JSON.parse(sessionStorage.getItem('cx-ops-v1') || 'null') || {orders:initial(),active:4828}
-const amount = o=>routes[o.route][1]*o.qty
+const apiSession = sessionStorage.getItem('cx-api-session') || crypto.randomUUID()
+sessionStorage.setItem('cx-api-session',apiSession)
+let apiMode=false, apiError=''
+const amount = o=>o.amount_vnd??routes[o.route][1]*o.qty
 const current = ()=>state.orders.find(o=>o.id===state.active)
 const badge = o=>`<span class="badge ${o.status}">${labels[o.status]}</span>`
 const options = list=>list.map((v,i)=>`<option value="${i}">${v}</option>`).join('')
 $('app').innerHTML=`
-<header><div class="wrap"><b class="brand">${icon('logo')} CommerceX</b><span class="sub">Vận hành</span><button id="reset">${icon('reset')} Đặt lại</button><span class="avatar">VH</span></div></header>
+<header><div class="wrap"><b class="brand">${icon('logo')} CommerceX</b><span class="sub">Sandbox đặt vé</span><button id="reset">${icon('reset')} Đặt lại</button><span class="avatar">CX</span></div></header>
 <main class="wrap"><div class="line heading"><h1>Đơn hàng</h1><button class="primary" id="new">${icon('plus')} Tạo đơn</button></div>
 <div id="metrics"></div>
 <div class="workspace"><section>
@@ -39,7 +42,7 @@ $('app').innerHTML=`
 <div class="row titles"><span>Đơn hàng</span><span>Khách hàng</span><span>Giá trị</span><span>Trạng thái</span></div>
 <div id="orders"></div><div id="count"></div></section>
 <aside id="detail" tabindex="-1"></aside></div>
-<footer>Dữ liệu mẫu · Không thanh toán thật</footer></main>
+<footer id="source">Bản xem trước · dữ liệu mẫu · không thanh toán thật</footer></main>
 <dialog id="modal" aria-labelledby="title"></dialog>`
 const simplify = s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replaceAll('đ','d')
 function list(){
@@ -61,6 +64,10 @@ function showDetail(){
 }
 function render(note=''){
   sessionStorage.setItem('cx-ops-v1',JSON.stringify(state))
+  $('source').textContent=apiMode?'API + D1 · dữ liệu mẫu · thanh toán giả lập':'Bản xem trước · dữ liệu mẫu · không thanh toán thật'
+  if(apiError){$('metrics').innerHTML='';$('orders').innerHTML='<p role="alert">'+apiError+'</p>';
+    $('detail').innerHTML='';$('new').disabled=true;return}
+  $('new').disabled=false
   const sum = type=>state.orders.filter(o=>o.status===type).reduce((n,o)=>n+amount(o),0)
   const pending = state.orders.filter(o=>o.status==='pending').length
   $('metrics').innerHTML=[
@@ -75,15 +82,20 @@ function render(note=''){
     <div class="line"><span>Giá vé</span><b>${o.qty} × ${fmt(price)}</b></div>
     <div class="line"><span>Tổng đơn</span><strong>${fmt(amount(o))}</strong></div>
     ${note?`<p role="status">${note}</p>`:''}
-    ${o.status==='pending'?'<p>Chưa nhận được xác nhận thanh toán.</p><label>Số vé đối chiếu<select id="retryQty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><button id="retry" class="primary">Kiểm tra lại thanh toán</button>':o.status==='paid'?'<button id="refund">'+icon('reset')+' Hoàn tiền</button>':''}
+    ${o.status==='pending'?(apiMode&&o.fixture?'<p>Đơn mẫu chỉ đọc. Tạo đơn chờ mới để thử đối chiếu.</p>':'<p>Chưa nhận được xác nhận thanh toán.</p><label>Số vé đối chiếu<select id="retryQty"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><button id="retry" class="primary">Kiểm tra lại thanh toán</button>'):o.status==='paid'?(apiMode?'<p>Yêu cầu hoàn tiền được xử lý trong hệ thống nội bộ.</p>':'<button id="refund">'+icon('reset')+' Hoàn tiền</button>'):''}
     <h3>Sổ giao dịch</h3>
     ${o.status==='pending'?'<small>Đang đối chiếu giao dịch</small>':`<div class="entry">${icon('down')}<div>Thu tiền<small>PT-${o.id} · ${o.time}</small></div><b>+${fmt(amount(o))}</b></div>`}
     ${o.status==='refunded'?`<div class="entry out">${icon('up')}<div>Hoàn tiền<small>HT-${o.id} · ${o.refundTime}</small></div><b>−${fmt(amount(o))}</b></div><small>${reasons[o.reason]}</small>`:''}
     <div class="line total">Thực thu <b>${fmt(o.status==='paid'?amount(o):0)}</b></div>`
   if($('retryQty')) $('retryQty').value=o.qty
-  if($('retry')) $('retry').onclick=()=>{
+  if($('retry')) $('retry').onclick=async()=>{
     if(o.status!=='pending') return
     if(Number($('retryQty').value)!==o.qty) return render('Số vé không khớp với đơn ban đầu')
+    if(apiMode){
+      const result=await apiCall('/api/orders/confirm','POST',{session:apiSession,id:o.id,qty:o.qty})
+      if(!result)return
+      await loadApi();render('Đã xác nhận thanh toán giả lập PT-'+o.id);return
+    }
     o.status='paid'
     render('Đã xác nhận thanh toán PT-'+o.id)
   }
@@ -115,15 +127,18 @@ $('orders').onclick=e=>{
 function clearFilters(){ $('search').value=$('filter').value='' }
 $('reset').onclick=()=>{
   modal('Đặt lại danh sách?', '<p>Các thay đổi trong phiên này sẽ bị xóa.</p><button id="confirm" class="primary">Đặt lại</button>')
-  $('confirm').onclick=()=>{
+  $('confirm').onclick=async()=>{
+    if(apiMode && !await apiCall('/api/orders','DELETE',{session:apiSession}))return
     state={orders:initial(),active:4828}
     clearFilters()
     $('modal').close()
+    if(apiMode)await loadApi()
     render()
   }
 }
 $('new').onclick=()=>{
   const id=state.orders[0].id+1
+  const key=crypto.randomUUID()
   modal('Tạo đơn hàng',`
     <label>Khách hàng<select id="client">${options(clients)}</select></label>
     <label>Tuyến đường<select id="route">${options(routes.map(r=>'TP.HCM → '+r[0]))}</select></label>
@@ -134,7 +149,15 @@ $('new').onclick=()=>{
   const update=()=>{$('due').textContent=fmt(routes[$('route').value][1]*Number($('qty').value))}
   $('route').onchange=$('qty').onchange=update
   update()
-  const submit=status=>{
+  const submit=async status=>{
+    if(apiMode){
+      const result=await apiCall('/api/orders','POST',{session:apiSession,key,
+        client:Number($('client').value),route:Number($('route').value),
+        qty:Number($('qty').value),status})
+      if(!result)return
+      state.active=result.order.id
+      clearFilters();$('modal').close();await loadApi();render();showDetail();return
+    }
     if(state.orders.some(o=>o.id===id))return
     state.orders.unshift({id,client:Number($('client').value),route:Number($('route').value),qty:Number($('qty').value),status,time:time()})
     state.active=id
@@ -147,3 +170,23 @@ $('new').onclick=()=>{
   $('drop').onclick=()=>submit('pending')
 }
 render()
+async function loadApi(){
+  try{
+    const response=await fetch('/api/orders?session='+encodeURIComponent(apiSession),{cache:'no-store'})
+    if(response.status===404){apiMode=false;apiError='';return}
+    if(!response.ok)throw Error('API '+response.status)
+    const data=await response.json()
+    if(!Array.isArray(data.orders)||!data.orders.length)throw Error('API response')
+    apiMode=true;apiError='';state.orders=data.orders
+    if(!state.orders.some(order=>order.id===state.active))state.active=state.orders[0].id
+  }catch(error){apiMode=true;apiError='Không tải được API đơn hàng: '+error.message}
+}
+async function apiCall(path,method,body){
+  try{
+    const response=await fetch(path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    const result=await response.json()
+    if(!response.ok)throw Error(result.error||'API '+response.status)
+    return result
+  }catch(error){render('Không thực hiện được: '+error.message);return null}
+}
+loadApi().then(()=>render())

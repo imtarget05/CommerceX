@@ -30,14 +30,19 @@ async function main() {
     const page = await browser.newPage({viewport: {width: 1440, height: 900}})
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
+    const initialApi = page.waitForResponse(response => response.url().includes('/api/orders?'))
     await page.goto(url)
+    const apiMode = (await initialApi).status() === 200
+    if(apiMode)await page.waitForFunction(() => document.querySelector('#source')?.textContent.includes('API + D1'))
     assert.match(await page.title(), /CommerceX/)
     assert.equal(await page.locator('#orders [data-order]').count(), 8)
 
     await page.click('#new')
     await page.selectOption('#qty', '2')
     await page.click('#drop')
-    assert.equal(await page.locator('#orders [data-order="4829"]').count(), 1)
+    await page.waitForFunction(() => document.querySelectorAll('#orders [data-order]').length === 9)
+    const newId = Number((await page.locator('#detail h2').innerText()).replace('CX-', ''))
+    assert.equal(await page.locator(`#orders [data-order="${newId}"]`).count(), 1)
     assert.equal(await page.locator('#detail .badge.pending').count(), 1)
     await page.selectOption('#retryQty', '1')
     await page.click('#retry')
@@ -45,25 +50,34 @@ async function main() {
     assert.equal(await page.locator('#detail .badge.pending').count(), 1)
     await page.selectOption('#retryQty', '2')
     await page.click('#retry')
+    await page.waitForFunction(() => !!document.querySelector('#detail .badge.paid'))
     assert.equal(await page.locator('#detail .badge.paid').count(), 1)
 
-    await page.click('#refund')
-    await page.click('#confirm')
-    assert.equal(await page.locator('#detail .badge.refunded').count(), 1)
-    assert.match(await page.locator('#detail').innerText(), /Hoàn tiền/)
+    if(apiMode){
+      assert.equal(await page.locator('#refund').count(), 0)
+    }else{
+      await page.click('#refund')
+      await page.click('#confirm')
+      assert.equal(await page.locator('#detail .badge.refunded').count(), 1)
+      assert.match(await page.locator('#detail').innerText(), /Hoàn tiền/)
+    }
+    const reloadApi = page.waitForResponse(response => response.url().includes('/api/orders?'))
     await page.reload()
-    assert.equal(await page.locator('#detail .badge.refunded').count(), 1)
+    await reloadApi
+    await page.waitForFunction(expected => document.querySelector('#detail h2')?.textContent === `CX-${expected}`, newId)
+    assert.equal(await page.locator(`#detail .badge.${apiMode?'paid':'refunded'}`).count(), 1)
     await page.click('#reset')
     await page.click('#confirm')
+    await page.waitForFunction(() => document.querySelectorAll('#orders [data-order]').length === 8)
     assert.equal(await page.locator('#orders [data-order]').count(), 8)
-    assert.equal(await page.locator('#orders [data-order="4829"]').count(), 0)
+    assert.equal(await page.locator(`#orders [data-order="${newId}"]`).count(), 0)
 
     await page.setViewportSize({width: 390, height: 844})
     await page.reload()
     assert.equal(await page.locator('#new').isVisible(), true)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true)
     assert.deepEqual(errors, [])
-    console.log('PASS CommerceX browser: pending mismatch, payment, refund, reload, reset, mobile')
+    console.log(`PASS CommerceX browser: pending mismatch, payment, ${apiMode?'finance denial':'refund preview'}, reload, reset, mobile`)
   } finally {
     await browser.close()
     if (server) await new Promise(resolve => server.close(resolve))

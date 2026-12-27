@@ -1,0 +1,8 @@
+name = "commercex-edge-local"
+compatibility_date = "2026-08-20"
+pages_build_output_dir = "public-demo"
+
+[[d1_databases]]
+binding = "DEMO_DB"
+database_name = "commercex-edge-local"
+database_id = "22222222-2222-4222-8222-222222222222"

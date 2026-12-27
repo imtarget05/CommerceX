@@ -5,3 +5,5 @@ __pycache__/
 *.py[cod]
 .env
 .codex-local/
+.wrangler/
+scripts/edge-demo/node_modules/
