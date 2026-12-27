@@ -87,3 +87,24 @@ Hosted [run 51915665300](https://github.com/imtarget05/CommerceX/actions/runs/51
 ## Isolated Rushstack override check, 26 Dec 2026
 
 A disposable copy of the current app added a scoped override under `@rushstack/node-core-library` for `ajv@8.20.0` and `semver@7.8.6`. Regenerating a lockfile from scratch and running `npm ci --ignore-scripts` succeeded; `npm audit --package-lock-only --omit=dev` then reported zero findings. However, `npm ls @rushstack/node-core-library ajv semver --all` exited `ELSPROBLEMS` and marked both `ajv@8.20.0` and `semver@7.8.6` invalid against the Rushstack 5.13.0 declared `~8.13.0` and `~7.5.4` ranges. The existing `umzug@3.8.2` requires `@rushstack/ts-command-line ^4.12.2`; the resolved `4.23.7` pins `@rushstack/terminal@0.15.2`, which pins `@rushstack/node-core-library@5.13.0`. Newer Rushstack command-line 5.x is outside Umzug's range. This was an audit-only override experiment, not proof of runtime compatibility. The override and disposable lockfile were **not** shipped; the current release retains five moderate findings and its strict audit failure.
+
+## Scoped Rushstack remediation, 27 Dec 2026
+
+The app now overrides `@rushstack/node-core-library` to 5.26.0 and its nested
+`semver` to 7.8.6. A disposable install from the minimal lockfile change
+passed `npm ci --ignore-scripts`, 236 backend unit tests, TypeScript checking
+and the Medusa backend/frontend build. Both full and production `npm audit`
+returned zero findings. The refreshed app SBOM covers 1,319 exact
+package/version identities and 3,252 lock-declared edges; license and
+optional platform checks passed. The refreshed license inventory covers 1,583
+lock entries with zero missing nonoptional package manifests. These tests use
+the local payment simulator.
+
+`npm ls @rushstack/node-core-library ajv semver --all` still exits
+`ELSPROBLEMS`: terminal 0.15.2 declares core-library 5.13.0, and core-library
+5.26.0 declares `semver ~7.7.4`. The scoped override intentionally crosses
+those declared ranges, as does the existing `tar@8.0.2` override under
+`@mapbox/node-pre-gyp`. The clean audit is a vulnerability result, not proof
+of package-author compatibility. Keep G06 PARTIAL until upstream ranges are
+compatible or a supported replacement passes the same tests. Hosted CI must
+verify this commit independently.

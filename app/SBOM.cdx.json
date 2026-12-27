@@ -1,10 +1,10 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:41058e0c-b214-4414-975e-8915dbdd33d2",
+  "serialNumber": "urn:uuid:f13cdefc-bb44-407c-a56a-183468bfdf64",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-26T07:28:30Z",
+    "timestamp": "2026-12-27T00:32:48Z",
     "tools": {
       "components": [
         {
@@ -8779,12 +8779,12 @@
     {
       "group": "@rushstack",
       "name": "node-core-library",
-      "version": "5.13.0",
+      "version": "5.26.0",
       "scope": "optional",
       "hashes": [
         {
           "alg": "SHA-512",
-          "content": "206561cbe26051a700742197294ad18701cc4f3aa15b065423ea843dc773b1bf3485e3b0d103db861a15b2888c17b2a5a7c798b29ee1ce949c31798e6b75217e"
+          "content": "28bd73be40a9f5b73a3b0902673b6e1343aeae345000efc550d1ce097b0b4b056125be45add0f2d4457c8b21b2f4239ec5425aa7058fde165b10facaa1d49740"
         }
       ],
       "licenses": [
@@ -8817,15 +8817,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rushstack/node-core-library@5.13.0",
+      "purl": "pkg:npm/%40rushstack/node-core-library@5.26.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://registry.npmjs.org/@rushstack/node-core-library/-/node-core-library-5.13.0.tgz"
+          "url": "https://registry.npmjs.org/@rushstack/node-core-library/-/node-core-library-5.26.0.tgz"
         }
       ],
       "type": "library",
-      "bom-ref": "pkg:npm/@rushstack/node-core-library@5.13.0",
+      "bom-ref": "pkg:npm/@rushstack/node-core-library@5.26.0",
       "properties": [
         {
           "name": "SrcFile",
@@ -8833,88 +8833,7 @@
         },
         {
           "name": "ResolvedUrl",
-          "value": "https://registry.npmjs.org/@rushstack/node-core-library/-/node-core-library-5.13.0.tgz"
-        },
-        {
-          "name": "cdx:license:category",
-          "value": "Permissive"
-        }
-      ],
-      "evidence": {
-        "identity": [
-          {
-            "field": "purl",
-            "confidence": 1,
-            "methods": [
-              {
-                "technique": "manifest-analysis",
-                "confidence": 1,
-                "value": "package-lock.json"
-              }
-            ],
-            "concludedValue": "package-lock.json"
-          }
-        ]
-      }
-    },
-    {
-      "group": "",
-      "name": "ajv",
-      "version": "8.13.0",
-      "scope": "optional",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "3d103dd750658fdf6347944c793ba755b357305e8ba78bd95e79391908dc9d45944ecad7b5e920fe99e6145236bbf237e98ff66c84c64b7d066425de8bab8d90"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT",
-            "url": "https://opensource.org/licenses/MIT",
-            "properties": [
-              {
-                "name": "cdx:license:category",
-                "value": "Permissive"
-              },
-              {
-                "name": "cdx:license:foss",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:osiApproved",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:fsfLibre",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:deprecated",
-                "value": "false"
-              }
-            ]
-          }
-        }
-      ],
-      "purl": "pkg:npm/ajv@8.13.0",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/ajv/-/ajv-8.13.0.tgz"
-        }
-      ],
-      "type": "library",
-      "bom-ref": "pkg:npm/ajv@8.13.0",
-      "properties": [
-        {
-          "name": "SrcFile",
-          "value": "package-lock.json"
-        },
-        {
-          "name": "ResolvedUrl",
-          "value": "https://registry.npmjs.org/ajv/-/ajv-8.13.0.tgz"
+          "value": "https://registry.npmjs.org/@rushstack/node-core-library/-/node-core-library-5.26.0.tgz"
         },
         {
           "name": "cdx:license:category",
@@ -9677,87 +9596,6 @@
     },
     {
       "group": "",
-      "name": "fs-extra",
-      "version": "11.3.6",
-      "scope": "optional",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "c3c64d66bda628873ba9e35a43d0153d3d7e885688f80bdde31b9d54ebdd0c9f15cad4448b516de4887b85df638de86877cbc033918cb1f43f4e93dfe04ca810"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT",
-            "url": "https://opensource.org/licenses/MIT",
-            "properties": [
-              {
-                "name": "cdx:license:category",
-                "value": "Permissive"
-              },
-              {
-                "name": "cdx:license:foss",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:osiApproved",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:fsfLibre",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:deprecated",
-                "value": "false"
-              }
-            ]
-          }
-        }
-      ],
-      "purl": "pkg:npm/fs-extra@11.3.6",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/fs-extra/-/fs-extra-11.3.6.tgz"
-        }
-      ],
-      "type": "library",
-      "bom-ref": "pkg:npm/fs-extra@11.3.6",
-      "properties": [
-        {
-          "name": "SrcFile",
-          "value": "package-lock.json"
-        },
-        {
-          "name": "ResolvedUrl",
-          "value": "https://registry.npmjs.org/fs-extra/-/fs-extra-11.3.6.tgz"
-        },
-        {
-          "name": "cdx:license:category",
-          "value": "Permissive"
-        }
-      ],
-      "evidence": {
-        "identity": [
-          {
-            "field": "purl",
-            "confidence": 1,
-            "methods": [
-              {
-                "technique": "manifest-analysis",
-                "confidence": 1,
-                "value": "package-lock.json"
-              }
-            ],
-            "concludedValue": "package-lock.json"
-          }
-        ]
-      }
-    },
-    {
-      "group": "",
       "name": "import-lazy",
       "version": "4.0.0",
       "scope": "optional",
@@ -9895,261 +9733,6 @@
         {
           "name": "ResolvedUrl",
           "value": "https://registry.npmjs.org/jju/-/jju-1.4.0.tgz"
-        },
-        {
-          "name": "cdx:license:category",
-          "value": "Permissive"
-        }
-      ],
-      "evidence": {
-        "identity": [
-          {
-            "field": "purl",
-            "confidence": 1,
-            "methods": [
-              {
-                "technique": "manifest-analysis",
-                "confidence": 1,
-                "value": "package-lock.json"
-              }
-            ],
-            "concludedValue": "package-lock.json"
-          }
-        ]
-      }
-    },
-    {
-      "group": "",
-      "name": "semver",
-      "version": "7.5.4",
-      "scope": "optional",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "d5b09211257a3effa2db51efa71a770f1fa9483f2520fb7cb958d1af1014b7f9dbb3061cfad2ba6366ed8942e3778f9f9ead793d7fa7a900c2ece7eded693070"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC",
-            "url": "https://opensource.org/licenses/ISC",
-            "properties": [
-              {
-                "name": "cdx:license:category",
-                "value": "Permissive"
-              },
-              {
-                "name": "cdx:license:foss",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:osiApproved",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:fsfLibre",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:deprecated",
-                "value": "false"
-              }
-            ]
-          }
-        }
-      ],
-      "purl": "pkg:npm/semver@7.5.4",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/semver/-/semver-7.5.4.tgz"
-        }
-      ],
-      "type": "library",
-      "bom-ref": "pkg:npm/semver@7.5.4",
-      "properties": [
-        {
-          "name": "SrcFile",
-          "value": "package-lock.json"
-        },
-        {
-          "name": "ResolvedUrl",
-          "value": "https://registry.npmjs.org/semver/-/semver-7.5.4.tgz"
-        },
-        {
-          "name": "cdx:npm:binPaths",
-          "value": "/private/tmp/cx-medusa-minimal-review/node_modules/@rushstack/node-core-library/node_modules/.bin/semver"
-        },
-        {
-          "name": "cdx:npm:bin",
-          "value": "semver"
-        },
-        {
-          "name": "cdx:npm:has_binary",
-          "value": "true"
-        },
-        {
-          "name": "cdx:license:category",
-          "value": "Permissive"
-        }
-      ],
-      "evidence": {
-        "identity": [
-          {
-            "field": "purl",
-            "confidence": 1,
-            "methods": [
-              {
-                "technique": "manifest-analysis",
-                "confidence": 1,
-                "value": "package-lock.json"
-              }
-            ],
-            "concludedValue": "package-lock.json"
-          }
-        ]
-      }
-    },
-    {
-      "group": "",
-      "name": "lru-cache",
-      "version": "6.0.0",
-      "scope": "optional",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "268e9d274e029928eece7c09492de951e5a677f1f47df4e59175e0c198be7aad540a6a90c0287e78bb183980b063df758b615a878875044302c78a938466ec88"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC",
-            "url": "https://opensource.org/licenses/ISC",
-            "properties": [
-              {
-                "name": "cdx:license:category",
-                "value": "Permissive"
-              },
-              {
-                "name": "cdx:license:foss",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:osiApproved",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:fsfLibre",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:deprecated",
-                "value": "false"
-              }
-            ]
-          }
-        }
-      ],
-      "purl": "pkg:npm/lru-cache@6.0.0",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/lru-cache/-/lru-cache-6.0.0.tgz"
-        }
-      ],
-      "type": "library",
-      "bom-ref": "pkg:npm/lru-cache@6.0.0",
-      "properties": [
-        {
-          "name": "SrcFile",
-          "value": "package-lock.json"
-        },
-        {
-          "name": "ResolvedUrl",
-          "value": "https://registry.npmjs.org/lru-cache/-/lru-cache-6.0.0.tgz"
-        },
-        {
-          "name": "cdx:license:category",
-          "value": "Permissive"
-        }
-      ],
-      "evidence": {
-        "identity": [
-          {
-            "field": "purl",
-            "confidence": 1,
-            "methods": [
-              {
-                "technique": "manifest-analysis",
-                "confidence": 1,
-                "value": "package-lock.json"
-              }
-            ],
-            "concludedValue": "package-lock.json"
-          }
-        ]
-      }
-    },
-    {
-      "group": "",
-      "name": "yallist",
-      "version": "4.0.0",
-      "scope": "optional",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "df074689d672ab93c1d3ce172c44b94e9392440df08d7025216321ba6da445cbffe354a7d9e990d1dc9c416e2e6572de8f02af83a12cbdb76554bf8560472dec"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "ISC",
-            "url": "https://opensource.org/licenses/ISC",
-            "properties": [
-              {
-                "name": "cdx:license:category",
-                "value": "Permissive"
-              },
-              {
-                "name": "cdx:license:foss",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:osiApproved",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:fsfLibre",
-                "value": "true"
-              },
-              {
-                "name": "cdx:license:deprecated",
-                "value": "false"
-              }
-            ]
-          }
-        }
-      ],
-      "purl": "pkg:npm/yallist@4.0.0",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://registry.npmjs.org/yallist/-/yallist-4.0.0.tgz"
-        }
-      ],
-      "type": "library",
-      "bom-ref": "pkg:npm/yallist@4.0.0",
-      "properties": [
-        {
-          "name": "SrcFile",
-          "value": "package-lock.json"
-        },
-        {
-          "name": "ResolvedUrl",
-          "value": "https://registry.npmjs.org/yallist/-/yallist-4.0.0.tgz"
         },
         {
           "name": "cdx:license:category",
@@ -111361,15 +110944,6 @@
       ]
     },
     {
-      "ref": "pkg:npm/ajv@8.13.0",
-      "dependsOn": [
-        "pkg:npm/fast-deep-equal@3.1.3",
-        "pkg:npm/json-schema-traverse@1.0.0",
-        "pkg:npm/require-from-string@2.0.2",
-        "pkg:npm/uri-js@4.4.1"
-      ]
-    },
-    {
       "ref": "pkg:npm/fast-uri@3.1.9",
       "dependsOn": []
     },
@@ -111391,15 +110965,7 @@
     {
       "ref": "pkg:npm/ajv-formats@3.0.1",
       "dependsOn": [
-        "pkg:npm/ajv@8.13.0"
-      ]
-    },
-    {
-      "ref": "pkg:npm/fs-extra@11.3.6",
-      "dependsOn": [
-        "pkg:npm/graceful-fs@4.2.12",
-        "pkg:npm/jsonfile@6.2.1",
-        "pkg:npm/universalify@2.0.1"
+        "pkg:npm/ajv@8.20.0"
       ]
     },
     {
@@ -111411,33 +110977,16 @@
       "dependsOn": []
     },
     {
-      "ref": "pkg:npm/yallist@4.0.0",
-      "dependsOn": []
-    },
-    {
-      "ref": "pkg:npm/lru-cache@6.0.0",
-      "dependsOn": [
-        "pkg:npm/yallist@4.0.0"
-      ]
-    },
-    {
-      "ref": "pkg:npm/semver@7.5.4",
-      "dependsOn": [
-        "pkg:npm/lru-cache@6.0.0"
-      ]
-    },
-    {
-      "ref": "pkg:npm/@rushstack/node-core-library@5.13.0",
+      "ref": "pkg:npm/@rushstack/node-core-library@5.26.0",
       "dependsOn": [
         "pkg:npm/@types/node@20.19.43",
         "pkg:npm/ajv-draft-04@1.0.0",
         "pkg:npm/ajv-formats@3.0.1",
-        "pkg:npm/ajv@8.13.0",
-        "pkg:npm/fs-extra@11.3.6",
+        "pkg:npm/ajv@8.20.0",
         "pkg:npm/import-lazy@4.0.0",
         "pkg:npm/jju@1.4.0",
         "pkg:npm/resolve@1.22.14",
-        "pkg:npm/semver@7.5.4"
+        "pkg:npm/semver@7.8.6"
       ]
     },
     {
@@ -111449,7 +110998,7 @@
     {
       "ref": "pkg:npm/@rushstack/terminal@0.15.2",
       "dependsOn": [
-        "pkg:npm/@rushstack/node-core-library@5.13.0",
+        "pkg:npm/@rushstack/node-core-library@5.26.0",
         "pkg:npm/@types/node@20.19.43",
         "pkg:npm/supports-color@8.1.1"
       ]
@@ -120198,8 +119747,8 @@
           ]
         }
       },
-      "timestamp": "2026-12-26T07:28:30Z",
-      "text": "This Software Bill-of-Materials (SBOM) document was created on Saturday, December 26, 2026 with cdxgen. The data was captured during the build lifecycle phase. The document describes an application named 'app' with version '1.0.0'. The package type in this SBOM is npm with 71 purl namespaces described under components. The components were identified from the source files: apps/backend/package-lock.json, package-lock.json."
+      "timestamp": "2026-12-27T00:32:48Z",
+      "text": "This Software Bill-of-Materials (SBOM) document was created on Sunday, December 27, 2026 with cdxgen. The data was captured during the build lifecycle phase. The document describes an application named 'app' with version '1.0.0'. The package type in this SBOM is npm with 71 purl namespaces described under components. The components were identified from the source files: package-lock.json."
     }
   ]
 }
