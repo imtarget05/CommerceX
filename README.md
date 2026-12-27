@@ -4,6 +4,8 @@
 
 The [public API and browser evidence](docs/validation/edge-demo-d1.md) verifies checkout idempotency, payment-simulator confirmation, reload persistence, reset and mobile layout. The public API has no refund or finance mutation route. The [no-cost hosting decision](docs/NO_COST_HOSTING_DECISION.md) records why this URL is not a deployed Medusa/finance stack.
 
+[Candidate source walkthrough](docs/G12_WALKTHROUGH.md) lists the code paths, tests and debugging exercises required for personal G12 sign-off.
+
 This public source snapshot excludes private history and raw local execution logs. Evidence notes refer to local development revisions. Use only synthetic data and replace example credentials before running services.
 
 This independent portfolio project extends the MIT-licensed Medusa core using supported extension patterns. It uses synthetic transportation inventory concepts. Medusa's upstream locking and reservation workflows remain upstream functionality; local additions are identified in `ORIGINAL_CONTRIBUTIONS.md`.
