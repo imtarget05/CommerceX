@@ -1,6 +1,6 @@
 # Codex instructions — CommerceX
 
-CommerceX is the portfolio application development project extending Medusa. The shared specification is [`../specifications/Enterprise_Portfolio_Spec/`](../specifications/Enterprise_Portfolio_Spec/). Read its `README.md`, `AGENTS.md`, and the relevant numbered docs before implementation; use `10_TRACEABILITY.md` and `11_BACKLOG.md` for current status and next work.
+CommerceX is the portfolio application development project extending Medusa. This standalone public repo does not include the historical shared `specifications/` workspace. Read this repo's `README.md`, [candidate walkthrough](docs/G12_WALKTHROUGH.md), and relevant `docs/validation/` evidence before implementation. Reconcile any separately supplied original spec with current code and CI before treating its traceability or backlog as current.
 
 ## Scope and architecture
 - Preserve the official Medusa application in `app/` and extend it through supported modules, workflows, routes, subscribers, and admin extension points. Keep `.upstream/medusa` separate and read-only unless a documented, authorized fork is necessary.
@@ -19,7 +19,7 @@ CommerceX is the portfolio application development project extending Medusa. The
 Document the original contribution separately from Medusa functionality. For each demonstrable flow, retain the source path, test/evidence path, design trade-off, and known limitation so the candidate can explain and debug it personally.
 
 ## Local AWS API evaluation
-If CommerceX code actually calls AWS APIs, follow [`../specifications/AWS_EMULATOR_LOCAL_EVALUATION.md`](../specifications/AWS_EMULATOR_LOCAL_EVALUATION.md): inventory operations and run local contract tests with pinned AWS Emulator/evaluation-suite fidelity, synthetic fixtures, loopback endpoints, dummy credentials, ephemeral state, and telemetry off. Keep the payment simulator as the acceptance path unless a real AWS integration is explicitly in scope. If there are no AWS API calls, record `NOT_APPLICABLE`; do not add an AWS integration for this test. Emulator tests do not prove AWS payment behavior, IAM/security, durability, or production reliability. Never use real AWS credentials/endpoints.
+If CommerceX code actually calls AWS APIs, inventory operations and run local contract tests with pinned AWS Emulator/evaluation-suite fidelity, synthetic fixtures, loopback endpoints, dummy credentials, ephemeral state, and telemetry off. Keep the payment simulator as the acceptance path unless a real AWS integration is explicitly in scope. If there are no AWS API calls, record `NOT_APPLICABLE`; do not add an AWS integration for this test. Emulator tests do not prove AWS payment behavior, IAM/security, durability, or production reliability. Never use real AWS credentials/endpoints.
 
 ## Public CV demo deployment
-Follow [`../specifications/CLOUD_DEMO_DEPLOYMENT.md`](../specifications/CLOUD_DEMO_DEPLOYMENT.md). Keep the Medusa admin, finance/reconciliation/MCP mutation routes, databases and Redis private. Deploy only the customer-facing synthetic storefront/API and simulator flows; verify checkout/idempotency and unauthorized admin/finance denial on the public URL before adding it to the CV.
+Follow the [no-cost hosting decision](docs/NO_COST_HOSTING_DECISION.md). Keep the Medusa admin, finance/reconciliation/MCP mutation routes, databases and Redis private. Deploy only the customer-facing synthetic storefront/API and simulator flows; verify checkout/idempotency and unauthorized admin/finance denial on the public URL before adding it to the CV.
