@@ -20,6 +20,14 @@ function bruteForceMinimumCost(options: Array<{ location_id: string; available_q
   return Number.isFinite(minimum) ? minimum : null
 }
 
+function seededRandom(seed: number) {
+  let state = seed >>> 0
+  return () => {
+    state = (Math.imul(1664525, state) + 1013904223) >>> 0
+    return state / 0x1_0000_0000
+  }
+}
+
 describe('warehouse allocation COM-14-T contract', () => {
   it('compares feasible baseline and cost plans without exceeding any location snapshot', () => {
     const options = [
@@ -86,6 +94,44 @@ describe('warehouse allocation COM-14-T contract', () => {
           expect(result.recommendation?.total_cost_cents).toBe(expectedCost)
           expect(result.recommendation?.allocations.every((allocation) => allocation.delivery_days <= maxDeliveryDays)).toBe(true)
         }
+      }
+    }
+  })
+
+  it('matches the exact allocation oracle across 100 seeded small inventory cases', () => {
+    const random = seededRandom(0x84_2027)
+
+    for (let scenario = 0; scenario < 100; scenario += 1) {
+      const locationCount = 1 + Math.floor(random() * 4)
+      const options = Array.from({ length: locationCount }, (_, index) => ({
+        location_id: `warehouse-${scenario}-${index}`,
+        available_quantity: Math.floor(random() * 6),
+        unit_cost_cents: Math.floor(random() * 101),
+        delivery_days: Math.floor(random() * 5),
+      }))
+      const maxDeliveryDays = Math.floor(random() * 5)
+      const eligibleQuantity = options
+        .filter((option) => option.delivery_days <= maxDeliveryDays)
+        .reduce((sum, option) => sum + option.available_quantity, 0)
+      const requested = 1 + Math.floor(random() * (eligibleQuantity + 2))
+      const expectedCost = bruteForceMinimumCost(options, requested, maxDeliveryDays)
+      const result = recommendWarehouseAllocation(options, requested, maxDeliveryDays)
+
+      if (expectedCost === null) {
+        expect(result.status).toBe('manual_resolution_required')
+        expect(result.recommendation).toBeNull()
+        continue
+      }
+
+      expect(result.status).toBe('recommended')
+      expect(result.recommendation?.total_quantity).toBe(requested)
+      expect(result.recommendation?.total_cost_cents).toBe(expectedCost)
+      expect(result.allocation_within_available_stock).toBe(true)
+      for (const allocation of result.recommendation?.allocations ?? []) {
+        const source = options.find((option) => option.location_id === allocation.location_id)
+        expect(source).toBeDefined()
+        expect(allocation.delivery_days).toBeLessThanOrEqual(maxDeliveryDays)
+        expect(allocation.quantity).toBeLessThanOrEqual(source?.available_quantity ?? -1)
       }
     }
   })
