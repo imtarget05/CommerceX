@@ -5,11 +5,10 @@
 - Feature branch: `feat/warehouse-allocation-case`
 - Test checkpoint commit: `eb26fcb99c6cd5a6c145c8d78b2716b703da64fb`
 - Latest source verification SHA: `6510f229d1623f32476c41d9351f111570cdf45c`
-- This handoff is a documentation-only follow-on; current branch HEAD is
-  recorded in the final S4 checkpoint.
+- Current final HEAD: `90174297f1ce2c0dd9303571321a78d0ed87c685`.
 - Worktree scope: seeded allocation-oracle test and case-study documentation;
   no allocation or reservation implementation changes.
-- Remote state: no push, PR, merge, or deployment performed.
+- Feature branch was pushed; no PR, merge, or deployment was performed.
 
 ## Files changed
 
