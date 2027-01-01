@@ -60,6 +60,16 @@ Medusa's workflow or payment behavior.
   That database-backed script was not rerun in this checkout. README latency
   numbers and previous live results are prior evidence, not measurements from
   this test run.
+- A fresh Node 26.5.0 direct-runtime harness at exact source SHA
+  `6510f229d1623f32476c41d9351f111570cdf45c` reran the committed seed and
+  brute-force oracle: **100/100** plans matched, including quantity, minimum
+  feasible cost, SLA and stock bounds. It also checked an 8-unit synthetic
+  recommendation against a 10-unit snapshot and rejected invalid quantity and
+  duplicate locations. Raw result: [allocation oracle output](evidence/2027-01-01-allocation-oracle.json).
+- This is a planner correctness result, not a reservation race. The live
+  Medusa/PostgreSQL contention and stale-plan test was not run because its
+  dependency tree is absent and its broad E2E script mutates local Medusa
+  orders, payment-simulator records, users and inventory.
 
 ## Source to proof
 

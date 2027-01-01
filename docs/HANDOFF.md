@@ -4,6 +4,9 @@
 - Base branch / SHA: `main` / `c39a33830f7cbeec035b54323a3f12b4d564a453`
 - Feature branch: `feat/warehouse-allocation-case`
 - Test checkpoint commit: `eb26fcb99c6cd5a6c145c8d78b2716b703da64fb`
+- Latest source verification SHA: `6510f229d1623f32476c41d9351f111570cdf45c`
+- This handoff is a documentation-only follow-on; current branch HEAD is
+  recorded in the final S4 checkpoint.
 - Worktree scope: seeded allocation-oracle test and case-study documentation;
   no allocation or reservation implementation changes.
 - Remote state: no push, PR, merge, or deployment performed.
@@ -32,6 +35,13 @@
   type-stripping and an in-memory `MedusaError` stub. With seed `0x84_2027`,
   brute-force comparison passed **100/100** small cases for feasible cost,
   status, quantity, SLA, and stock invariants.
+- Fresh rerun at source SHA `6510f229d1623f32476c41d9351f111570cdf45c`
+  passed the same 100 seeded oracle cases, the 8-of-10 planner bound, invalid
+  quantity rejection, and duplicate-location rejection; raw JSON is in
+  `docs/evidence/2027-01-01-allocation-oracle.json`.
+- This remains pure planning evidence. It does not prove one-winner/no-partial
+  reservation contention or stale-plan rejection; the live E2E was not run
+  against the local database.
 - This direct harness does not replace Jest or exercise the Medusa route,
   PostgreSQL transaction, Redis lock, or live E2E.
 - `git diff --check` passed.

@@ -1,0 +1,17 @@
+{
+  "result": "passed",
+  "mode": "direct-runtime-harness",
+  "node": "v26.5.0",
+  "source_sha": "6510f229d1623f32476c41d9351f111570cdf45c",
+  "seed": "0x84_2027",
+  "oracle_cases": 100,
+  "allocation_constraints": "passed",
+  "synthetic_request_quantity": 8,
+  "synthetic_total_stock": 10,
+  "planned_quantity": 8,
+  "stock_bounds": true,
+  "invalid_request_rejected": true,
+  "duplicate_location_rejected": true,
+  "reservation_contention_tested": false,
+  "live_medusa_postgres_e2e": "not run"
+}
