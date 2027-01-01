@@ -58,6 +58,24 @@
 - README/`ORIGINAL_CONTRIBUTIONS.md` retain unresolved Medusa Enterprise license
   and dependency audit gates. This work does not clear them.
 
+## Product gate follow-up
+
+At source SHA `6510f229d1623f32476c41d9351f111570cdf45c`, the direct
+seeded oracle remains the only fresh allocation proof: **100/100** cases,
+8-of-10 stock bound, invalid request rejection, and duplicate-location
+rejection. The repository-native Jest gate was attempted at
+`edea51f4c5dadbac1fce06c511e47829bf7596a7` and failed before test discovery:
+
+```text
+jest: command not found
+npm error code 127
+```
+
+`app/node_modules` is absent. This exact dependency/runtime blocker prevents
+claiming Medusa route, PostgreSQL contention, Redis lock, stale-plan, or
+live reservation operability. The prior direct harness is planning evidence
+only; no real order or payment was used.
+
 ## Next action
 
 Restore the locked npm dependency tree when registry access is available, then
