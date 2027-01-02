@@ -5,7 +5,7 @@
 - Feature branch: `feat/warehouse-allocation-case`
 - Test checkpoint commit: `eb26fcb99c6cd5a6c145c8d78b2716b703da64fb`
 - Latest source verification SHA: `6510f229d1623f32476c41d9351f111570cdf45c`
-- Current final HEAD: `90174297f1ce2c0dd9303571321a78d0ed87c685`.
+- Current final HEAD: `e902e1e2f92cf7c8499365400db753e27d43d6a4`.
 - Worktree scope: seeded allocation-oracle test and case-study documentation;
   no allocation or reservation implementation changes.
 - Feature branch was pushed; no PR, merge, or deployment was performed.
@@ -75,6 +75,29 @@ npm error code 127
 claiming Medusa route, PostgreSQL contention, Redis lock, stale-plan, or
 live reservation operability. The prior direct harness is planning evidence
 only; no real order or payment was used.
+
+## Latest S4 recheck
+
+- At recheck, `feat/warehouse-allocation-case` and its local
+  `origin/feat/warehouse-allocation-case` tracking ref both pointed to
+  `e902e1e2f92cf7c8499365400db753e27d43d6a4`; branch base remains
+  `c39a33830f7cbeec035b54323a3f12b4d564a453`. The worktree was clean before
+  this handoff-only update.
+- No allocation tests were repeated. The 100/100 seeded planner oracle remains
+  the latest allocation evidence at source SHA
+  `6510f229d1623f32476c41d9351f111570cdf45c`; it verifies planning constraints,
+  not reservation concurrency or stale-plan rejection.
+- The repository-native Jest gate remains blocked because `app/node_modules`
+  is absent. Prior `npm ci` failed with registry `ECONNRESET`, and offline
+  install lacked the locked TypeScript tarball. No dependency setup was
+  retried.
+- No source/test changes, real order or payment, commit, push, merge, or
+  deployment was made in this recheck. This note preserves the exact current
+  SHA and blocker for the next operator.
+- Next gate: when locked dependencies are available, run the focused allocation
+  Jest test, then a disposable local service test for stale-plan rejection and
+  concurrent all-or-nothing reservation. The broad existing E2E mutates local
+  Medusa data and should not be run without isolating/resetting its test data.
 
 ## Next action
 
